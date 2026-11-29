@@ -585,9 +585,10 @@ with sync_playwright() as p:
     check('no face points -> estimated placement + hint', pg.evaluate("ATR.temp().P.g.faceFound") is False and 'Adjust jewellery' in pg.inner_text('#toast'))
 
     # AI model + jewellery; own clothes not offered for models; men's list; gender switch clears
-    pg.click('#btnEdit'); pg.click('#s-outfit [data-back]'); pg.evaluate("ATR.temp().src=null"); pg.click('.model[data-i="2"]'); cust_next()
-    check('own clothes not offered for AI models', pg.query_selector('#outfits .chip[data-o=own]') is None)
-    pg.click('#outfits .chip[data-o=saree]'); pg.click('#btnOutfitNext'); pg.click('#btnColorsNext'); pg.click('#btnJewelsNext'); pg.click('#modeQuick'); pg.click('#btnGenerate'); pg.wait_for_selector('#resultWrap:not(.hidden)', timeout=60000)
+    pg.click('#btnEdit'); pg.wait_for_selector('#s-outfit.active'); pg.click('#s-outfit [data-back]'); pg.wait_for_selector('#s-customer.active')
+    pg.evaluate("ATR.temp().src=null"); pg.click('#gFemale'); pg.click('.model[data-i="2"]'); cust_next(); pg.wait_for_selector('#s-outfit.active')
+    check('own clothes not offered for AI models', pg.query_selector('#outfits .chip[data-o=own]') is None and pg.query_selector('#outfits .chip[data-o=saree]') is not None)
+    pg.click('#outfits .chip[data-o=saree]'); pg.click('#btnOutfitNext'); pg.wait_for_selector('#s-colors.active'); pg.click('#btnColorsNext'); pg.wait_for_selector('#s-jewels.active'); pg.click('#btnJewelsNext'); pg.click('#modeQuick'); pg.click('#btnGenerate'); pg.wait_for_selector('#resultWrap:not(.hidden)', timeout=60000)
     mplace = pg.evaluate("""(()=>{ const P=ATR.temp().P, F=P.g.face; return {ok: !!F && F.chin[1] > F.brow[1] && F.earR[0] > F.earL[0], model: P.method}; })()""")
     check('AI model wears the jewellery', mplace['ok'] and 'haar' in pg.evaluate("ATR.temp().results[0].label"), mplace)
     shot('jewel_05_model')

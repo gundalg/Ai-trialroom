@@ -14,7 +14,7 @@
     try { localStorage.setItem(KEY, plain()); } catch (e) { // storage full: drop oldest looks and retry
       if (S.looks && S.looks.length) { S.looks.splice(-3); try { localStorage.setItem(KEY, plain()); } catch (_) {} } } };
   if (NATIVE) save();
-  const T = { gender: 'female', src: null, srcKey: '', outfit: 'saree', code: null, colors: {}, fabric: null, fabricAvg: null, garImg: null, part: null, bg: 'silk', multi: false, results: [], P: null, PKey: '', neckAdj: 0 };
+  const T = { gender: 'female', src: null, srcKey: '', outfit: 'saree', code: null, colors: {}, fabric: null, fabricAvg: null, garImg: null, part: null, bg: 'silk', multi: false, results: [], P: null, PKey: '', neckAdj: 0, jewels: [], jType: 'necklace', jSel: 0 };
   const assets = { gundal: null, shopLogo: null };
 
   /* ---------- helpers ---------- */
@@ -239,13 +239,13 @@
     r.innerHTML = looks.length ? looks.map((l, i) => `<img src="${l}" alt="Saved look ${i + 1}" data-i="${i}">`).join('') : '<p class="empty">Your looks appear here after your first trial.</p>';
     r.querySelectorAll('img').forEach(im => im.onclick = () => { T.results = [{ url: looks[+im.dataset.i], label: 'Saved look' }]; showResults(0, true); go('result'); });
   };
-  $('btnNewTrial').onclick = () => go('customer');
+  $('btnNewTrial').onclick = () => { T.jewels = []; T.jSel = 0; go('customer'); };
   $('btnSettings').onclick = () => go('settings');
 
   /* ---------- customer photo / AI model ---------- */
   enter.customer = () => { $('custTitle').textContent = S.role === 'owner' ? 'Customer photo' : 'Your photo'; setGender(T.gender, false); drawModels(); $('custErr').textContent = ''; GENDER.load(); };
   function setGender(g, reset = true) {
-    if (reset && g !== T.gender) { T.outfit = TR.OUTFITS[g][0].id; T.code = null; T.colors = {}; T.fabric = null; T.garImg = null; T.bg = g === 'male' ? 'tailor' : 'silk'; if (T.src && T.src.model) { T.src = null; } }
+    if (reset && g !== T.gender) { T.outfit = TR.OUTFITS[g][0].id; T.code = null; T.colors = {}; T.fabric = null; T.garImg = null; T.jewels = []; T.bg = g === 'male' ? 'tailor' : 'silk'; if (T.src && T.src.model) { T.src = null; } }
     T.gender = g; $('gFemale').classList.toggle('on', g === 'female'); $('gMale').classList.toggle('on', g === 'male');
     showGenderCheck();
   }
@@ -300,15 +300,17 @@
 
   /* ---------- outfit ---------- */
   enter.outfit = () => {
-    const male = T.gender === 'male', code = male ? TR.CODES.find(c => c.id === T.code) : null;
-    let list = TR.OUTFITS[T.gender];
+    const isModel = !!(T.src && T.src.model), codes = TR.CODES.filter(c => !(isModel && c.id === 'own'));
+    if (T.code && !codes.find(c => c.id === T.code)) T.code = null;
+    const male = T.gender === 'male', code = male ? codes.find(c => c.id === T.code) : null;
+    let list = TR.OUTFITS[T.gender].filter(o => !(isModel && o.own));
     if (male && code) list = code.outfits.map(id => list.find(o => o.id === id)).filter(Boolean);
     if (!list.find(o => o.id === T.outfit)) T.outfit = (male && code) ? code.outfit : list[0].id;
     $('codeBox').classList.toggle('hidden', !male); $('outfitLbl').classList.toggle('hidden', !male);
-    $('codes').innerHTML = TR.CODES.map(c => `<button class="chip ${c.id === T.code ? 'on' : ''}" data-c="${c.id}">${c.name}</button>`).join('');
+    $('codes').innerHTML = codes.map(c => `<button class="chip ${c.id === T.code ? 'on' : ''}" data-c="${c.id}">${c.name}</button>`).join('');
     $('codes').querySelectorAll('.chip').forEach(b => b.onclick = () => { const c = TR.CODES.find(x => x.id === b.dataset.c); if (T.code !== c.id) { T.code = c.id; T.outfit = c.outfit; T.colors = Object.assign({}, c.colors); T.fabric = null; T.garImg = null; } enter.outfit(); });
     const waiting = male && !code;
-    $('outfitHint').textContent = waiting ? 'First choose a dress code above. Then the matching outfits appear here.' : (male ? `Outfits for ${code.name.toLowerCase()}:` : '');
+    $('outfitHint').textContent = waiting ? 'First choose a dress code above. Then the matching outfits appear here.' : outfitDef().own ? 'Your own dress stays exactly as in the photo. Add jewellery in the next steps.' : (male ? `Outfits for ${code.name.toLowerCase()}:` : '');
     $('outfits').classList.toggle('locked', waiting);
     $('outfits').innerHTML = waiting ? '' : list.map(o => `<button class="chip ${o.id === T.outfit ? 'on' : ''}" data-o="${o.id}">${o.name}</button>`).join('');
     $('outfits').querySelectorAll('.chip').forEach(c => c.onclick = () => { if (T.outfit !== c.dataset.o) { T.outfit = c.dataset.o; T.colors = Object.assign({}, (code && code.outfit === c.dataset.o) ? code.colors : {}); T.fabric = null; T.garImg = null; } enter.outfit(); });
@@ -324,7 +326,7 @@
   };
   $('garFile').onchange = onGarment; $('garCam').onchange = onGarment;
   $('garClear').onclick = () => { T.garImg = null; T.fabric = null; T.recolor = null; T.borderTile = null; enter.outfit(); };
-  $('btnOutfitNext').onclick = () => { if (T.gender === 'male' && !T.code) { toast('Please choose a dress code first'); return; } go('colors'); };
+  $('btnOutfitNext').onclick = () => { if (T.gender === 'male' && !T.code) { toast('Please choose a dress code first'); return; } go(outfitDef().own ? 'jewels' : 'colors'); };
 
   /* ---------- colours ---------- */
   function ensureColors() { for (const [k, , d] of outfitDef().parts) if (!T.colors[k]) T.colors[k] = d; }
@@ -354,7 +356,53 @@
     $('multi').checked = T.multi;
   };
   $('multi').onchange = e => { T.multi = e.target.checked; };
-  $('btnColorsNext').onclick = () => go('bg');
+  $('btnColorsNext').onclick = () => go('jewels');
+
+  /* ---------- jewellery ---------- */
+  const JT = TR.JEWEL_TYPES, MAXJ = 5;
+  const jewelTypesFor = () => Object.keys(JT).filter(k => T.gender === 'female' || ['chain', 'necklace', 'earrings', 'kada', 'ring'].includes(k));
+  enter.jewels = () => {
+    const types = jewelTypesFor(); if (!types.includes(T.jType)) T.jType = types[0];
+    $('jewelTypes').innerHTML = types.map(k => `<button class="chip ${k === T.jType ? 'on' : ''}" data-t="${k}">${JT[k].name}</button>`).join('');
+    $('jewelTypes').querySelectorAll('.chip').forEach(b => b.onclick = () => { T.jType = b.dataset.t; enter.jewels(); });
+    $('jewelNote').textContent = JT[T.jType].quick ? 'Tip: keep the piece on a plain cloth or white paper. Real AI also removes the box, stand and hands.'
+      : `${JT[T.jType].name} sit on the hands, so they are placed only in the Real AI photo (not in the quick preview).`;
+    $('jewelList').innerHTML = T.jewels.map((j, i) => `<div class="jitem"><img class="jth" src="${j.thumb}" alt=""><div class="jtx"><b>${JT[j.type].name}</b><small>${JT[j.type].quick ? 'Quick preview + Real AI' : 'Real AI only'}</small></div><button class="jrm" data-i="${i}" aria-label="Remove">✕</button></div>`).join('')
+      || '<p class="note">No jewellery added. You can skip this step.</p>';
+    $('jewelList').querySelectorAll('.jrm').forEach(b => b.onclick = () => { T.jewels.splice(+b.dataset.i, 1); T.jSel = 0; enter.jewels(); });
+    $('btnJewelsNext').textContent = T.jewels.length ? 'Next' : 'Skip, no jewellery';
+  };
+  const onJewel = async e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (T.jewels.length >= MAXJ) { toast(`Up to ${MAXJ} pieces. Remove one first.`); return; }
+    try {
+      const d = await readFile(f), ds = await downscale(d, 1200, 0.92), img = await loadImg(ds.url);
+      const cut = TR.jewelCut(img), j = { type: T.jType, img, cut, adj: { s: 1, dx: 0, dy: 0 } };
+      if (j.type === 'earrings') j.pair = TR.splitPair(cut);
+      j.thumb = cut.toDataURL('image/png');
+      T.jewels = T.jewels.filter(x => !(x.type === j.type && JT[j.type].quick)).concat(j); // one of each placed type
+      enter.jewels();
+      toast(cut.plain ? `${JT[j.type].name} added ✓` : `${JT[j.type].name} added. For a cleaner cut-out, use a plain background.`, 3200);
+    } catch (err) { toast(err.message); }
+  };
+  $('jewelFile').onchange = onJewel; $('jewelCam').onchange = onJewel;
+  $('btnJewelsNext').onclick = () => go('bg');
+  const jewelNames = () => T.jewels.map(j => JT[j.type].name.toLowerCase()).join(', ');
+  function renderJewelAdj() {
+    const quick = T.jewels.filter(j => JT[j.type].quick), box = $('jadj');
+    box.classList.toggle('hidden', T.lastAI || !quick.length); if (T.lastAI || !quick.length) return;
+    if (T.jSel >= quick.length) T.jSel = 0; const j = quick[T.jSel];
+    $('jadjPick').innerHTML = quick.length > 1 ? quick.map((q, i) => `<button class="chip ${i === T.jSel ? 'on' : ''}" data-i="${i}">${JT[q.type].name}</button>`).join('') : '';
+    $('jadjPick').querySelectorAll('.chip').forEach(b => b.onclick = () => { T.jSel = +b.dataset.i; renderJewelAdj(); });
+    $('jSize').value = Math.round(j.adj.s * 100); $('jY').value = Math.round(j.adj.dy * 100); $('jX').value = Math.round(j.adj.dx * 100);
+  }
+  const onJAdj = async () => {
+    const quick = T.jewels.filter(j => JT[j.type].quick), j = quick[T.jSel]; if (!j || busy) return;
+    j.adj = { s: +$('jSize').value / 100, dy: +$('jY').value / 100, dx: +$('jX').value / 100 };
+    T.mode = 'quick'; $('jadj').classList.add('busyc'); T.single = true;
+    try { await generate(); } finally { T.single = false; $('jadj').classList.remove('busyc'); }
+  };
+  $('jSize').onchange = onJAdj; $('jY').onchange = onJAdj; $('jX').onchange = onJAdj;
 
   /* ---------- background ---------- */
   const aiReady = () => !!(S.aiKey && S.aiKey.length > 20);
@@ -384,15 +432,16 @@
 
   /* ---------- generate ---------- */
   function labelFor(colors, rc) {
-    const od = outfitDef();
-    if (T.fabric) { const what = T.outfit === 'saree' ? 'your saree' : 'your fabric'; return `${od.name} · ${what}${rc ? ' in ' + colorName(rc) : ''}${T.outfit === 'saree' ? ' · same border' : ''}`; }
+    const od = outfitDef(), jw = T.jewels.length ? ' · + ' + jewelNames() : '';
+    if (od.own) return 'Own clothes' + jw;
+    if (T.fabric) { const what = T.outfit === 'saree' ? 'your saree' : 'your fabric'; return `${od.name} · ${what}${rc ? ' in ' + colorName(rc) : ''}${T.outfit === 'saree' ? ' · same border' : ''}${jw}`; }
     const bits = od.parts.slice(0, 2).map(([k, n], i) => i === 0 ? colorName(colors[k]) : `${colorName(colors[k])} ${n.toLowerCase()}`);
-    return `${od.name} · ${bits.join(' · ')}`;
+    return `${od.name} · ${bits.join(' · ')}${jw}`;
   }
   function variants() {
     ensureColors(); const main = outfitDef().parts[0][0];
     const list = [Object.assign({}, T.colors, T.fabric ? { [main]: T.recolor || 'orig' } : {})];
-    if (T.multi && !T.single) {
+    if (T.multi && !T.single && !outfitDef().own) {
       const cur = T.fabric ? T.recolor : T.colors[main], picks = ['#6e0f2d', '#1a2547', '#127a78', '#d6247a', '#36393f', '#d4af37', '#2948a8', '#c8102e', '#f4ecd8', '#0f4d32'].filter(c => c !== cur);
       for (let i = 0; i < 3; i++) list.push(Object.assign({}, T.colors, { [main]: picks[(i * 3 + (T.gender === 'male' ? 1 : 0)) % picks.length] }));
     }
@@ -408,10 +457,12 @@
       for (const [k] of od.parts) names[k] = (T.colors[k] === 'none' ? 'no' : colorName(T.colors[k]).toLowerCase());
       const images = [];
       if (T.src.img) images.push({ mime: 'image/jpeg', data: b64(T.src.img, 1536) });
-      if (T.garImg) images.push({ mime: 'image/jpeg', data: b64(T.garImg, 1280) });
+      const own = !!od.own;
+      if (T.garImg && !own) images.push({ mime: 'image/jpeg', data: b64(T.garImg, 1280) });
+      for (const j of T.jewels) images.push({ mime: 'image/jpeg', data: b64(j.img, 1024) });
       const model = T.src.model ? { skinIndex: TR.SKINS.indexOf(T.src.model.skin) } : null;
-      const prompt = AI.buildPrompt({ outfit: T.outfit, colorNames: names, hasFabric: !!T.garImg, recolorName: (T.garImg && T.recolor) ? colorName(T.recolor).toLowerCase() : null, bg: T.bg, model, gender: T.gender });
-      let n = 0; const tick = setInterval(() => { n++; $('busyTxt').textContent = ['Removing anything that is not the fabric…', 'Draping the outfit on the photo…', 'Matching light and folds…', 'Placing you in the showroom…', 'Almost ready…'][Math.min(4, Math.floor(n / 4))] + ` (${n * 2}s)`; }, 2000);
+      const prompt = AI.buildPrompt({ outfit: T.outfit, colorNames: names, hasFabric: !!(T.garImg && !own), own, jewels: T.jewels.map(j => j.type), recolorName: (T.garImg && T.recolor) ? colorName(T.recolor).toLowerCase() : null, bg: T.bg, model, gender: T.gender });
+      let n = 0; const tick = setInterval(() => { n++; $('busyTxt').textContent = [T.jewels.length ? 'Cleaning the jewellery photos…' : 'Removing anything that is not the fabric…', own ? 'Placing the jewellery on the photo…' : 'Draping the outfit on the photo…', 'Matching light and folds…', 'Placing you in the showroom…', 'Almost ready…'][Math.min(4, Math.floor(n / 4))] + ` (${n * 2}s)`; }, 2000);
       let out; try { out = await AI.generate(S.aiKey, S.aiQuality || 'standard', prompt, images); } finally { clearInterval(tick); }
       const img = await loadImg(`data:${out.mime};base64,${out.data}`);
       const st = { theme: S.theme, shop: S.role === 'owner' ? S.shop : null, label: labelFor(T.colors, T.recolor) + ' · Real AI' };
@@ -439,10 +490,11 @@
       const vs = variants(); const od = outfitDef();
       T.results = vs.map(colors => {
         const main = od.parts[0][0], rc = T.fabric && colors[main] !== 'orig' ? colors[main] : null;
-        const st = { outfit: T.outfit, colors: Object.assign({}, colors), fabric: T.fabric ? (rc ? TR.recolorTile(T.fabric, rc) : T.fabric) : null, fabricAvg: rc || T.fabricAvg, photoPart: main, bg: T.bg, neckAdj: T.neckAdj, theme: S.theme, shop: S.role === 'owner' ? S.shop : null, borderTile: (T.fabric && T.outfit === 'saree') ? T.borderTile : null };
+        const st = { outfit: T.outfit, colors: Object.assign({}, colors), fabric: T.fabric ? (rc ? TR.recolorTile(T.fabric, rc) : T.fabric) : null, fabricAvg: rc || T.fabricAvg, photoPart: main, bg: T.bg, neckAdj: T.neckAdj, theme: S.theme, shop: S.role === 'owner' ? S.shop : null, borderTile: (T.fabric && T.outfit === 'saree') ? T.borderTile : null, jewels: T.jewels };
         st.label = labelFor(colors, rc);
         const c = TR.compose(T.P, st, assets); return { url: c.toDataURL('image/jpeg', 0.9), label: st.label };
       });
+      if (T.jewels.some(j => JT[j.type].quick) && T.P.g && T.P.g.faceFound === false && !T.single) toast('Face points not found clearly, so jewellery is placed by estimate. Use "Adjust jewellery" below.', 4500);
       const notes = { ai: 'AI body detection on', colour: 'plain-background detection', none: 'body outline estimated — use a plain background for best results', model: 'AI model' };
       $('aiNote').textContent = '· ' + (notes[T.P.method] || '');
       if (T.P.method === 'none' && T.bg !== 'original') toast('Could not separate the person from the background, so the original background is kept.', 4000);
@@ -485,12 +537,13 @@
   }
 
   function showResults(i, saved) {
-    $('qcolors').classList.toggle('hidden', !!saved); if (!saved) renderQuickColors();
+    $('qcolors').classList.toggle('hidden', !!saved || !!outfitDef().own); if (!saved && !outfitDef().own) renderQuickColors();
+    if (saved) $('jadj').classList.add('hidden'); else renderJewelAdj();
     $('busy').classList.add('hidden'); $('resultWrap').classList.remove('hidden');
     $('resultImg').src = T.results[i].url; $('resultImg').dataset.i = i; $('saveNote').textContent = '';
     $('variants').innerHTML = T.results.length > 1 ? T.results.map((r, k) => `<img src="${r.url}" class="${k === i ? 'on' : ''}" data-k="${k}" alt="Look ${k + 1}">`).join('') : '';
     $('variants').querySelectorAll('img').forEach(im => im.onclick = () => showResults(+im.dataset.k, saved));
-    $('neckAdj').parentElement.classList.toggle('hidden', !!saved || !!T.lastAI); $('btnAgain').classList.toggle('hidden', !!saved || !T.lastAI); $('btnEdit').classList.toggle('hidden', !!saved); $('btnFinish').classList.toggle('hidden', !!saved);
+    $('neckAdj').parentElement.classList.toggle('hidden', !!saved || !!T.lastAI || !!outfitDef().own); $('btnAgain').classList.toggle('hidden', !!saved || !T.lastAI); $('btnEdit').classList.toggle('hidden', !!saved); $('btnFinish').classList.toggle('hidden', !!saved);
   }
   $('btnGenerate').onclick = () => {
     if (T.mode === 'ai' && !aiReady()) { toast('Add your Google AI key in Settings first, or choose Quick preview.'); return; }
@@ -510,7 +563,7 @@
   };
   $('btnFinish').onclick = async () => {
     if (!await ask('Finish this trial? The customer photo will be removed from the app.')) return;
-    T.src = null; T.srcKey = ''; T.P = null; T.PKey = ''; T.results = []; T.garImg = null; T.fabric = null; $('photoPrev').src = ''; $('photoPrev').classList.add('hidden'); $('photoHint').classList.remove('hidden'); $('resultImg').src = '';
+    T.src = null; T.srcKey = ''; T.P = null; T.PKey = ''; T.results = []; T.garImg = null; T.fabric = null; T.jewels = []; $('photoPrev').src = ''; $('photoPrev').classList.add('hidden'); $('photoHint').classList.remove('hidden'); $('resultImg').src = '';
     stack.length = 0; go('home', false); toast('Customer photo deleted');
   };
 

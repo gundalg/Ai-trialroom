@@ -51,5 +51,34 @@ const GENDER = (() => {
       return { error: true };
     }
   }
-  return { load, check, disabled: false };
+  // 68-point face landmarks for placing jewellery. Returns points in the image's own pixels, or null.
+  let lmReady = null;
+  async function landmarks(img) {
+    if (GENDER.disabled) return null;
+    if (!await load()) return null;
+    if (!lmReady) lmReady = faceapi.nets.faceLandmark68Net.loadFromUri('fa').then(() => true, e => { lmReady = null; console.warn('landmark model', e && e.message); return false; });
+    if (!await lmReady) return null;
+    const run = async (c, size, sx, sy, oy) => {
+      const r = await faceapi.detectSingleFace(c, new faceapi.TinyFaceDetectorOptions({ inputSize: size, scoreThreshold: 0.4 })).withFaceLandmarks();
+      if (!r) return null;
+      return r.landmarks.positions.map(p => [p.x / sx, p.y / sy + oy]);
+    };
+    try {
+      let c = scaled(img, 800), pts = await run(c, 416, c.width / img.width, c.height / img.height, 0);
+      if (!pts) { c = scaled(img, 1400); pts = await run(c, 608, c.width / img.width, c.height / img.height, 0); }
+      if (!pts) {
+        const h = Math.round(img.height * 0.5), s = Math.min(1, 1200 / Math.max(img.width, h)), top = document.createElement('canvas');
+        top.width = Math.round(img.width * s); top.height = Math.round(h * s);
+        top.getContext('2d').drawImage(img, 0, 0, img.width, h, 0, 0, top.width, top.height);
+        pts = await run(top, 608, s, s, 0);
+      }
+      if (!pts) return null;
+      const avg = a => [a.reduce((t, i) => t + pts[i][0], 0) / a.length, a.reduce((t, i) => t + pts[i][1], 0) / a.length];
+      const jl = pts[1], jr = pts[15], faceW = Math.hypot(jr[0] - jl[0], jr[1] - jl[1]);
+      const out = 0.06 * faceW;
+      return { earL: [pts[2][0] - out, pts[2][1]], earR: [pts[14][0] + out, pts[14][1]], chin: pts[8], brow: avg([19, 20, 21, 22, 23, 24]),
+        nose: pts[35], faceW, points: pts };
+    } catch (e) { console.warn('landmarks failed', e && e.message); return null; }
+  }
+  return { load, check, landmarks, disabled: false };
 })();

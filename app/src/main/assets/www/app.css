@@ -234,3 +234,17 @@ input[type=tel],input:not([type]),textarea{width:100%;font:16px var(--sans);padd
 body.staff .screen{padding-bottom:calc(52px + env(safe-area-inset-bottom))}
 body.staff .toast{bottom:calc(46px + env(safe-area-inset-bottom))}
 .staff-tag{margin:-24px 0 26px;background:#d4a017;color:#3a2205;font-weight:700;font-size:13px;padding:4px 12px;border-radius:12px}
+
+/* jewellery */
+.opt{font-weight:400;font-size:.6em;color:var(--mute,#777)}
+.jlist{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.jitem{display:flex;align-items:center;gap:12px;padding:8px;border:1.5px solid var(--line);border-radius:14px;background:var(--card)}
+.jitem .jth{width:64px;height:64px;flex:0 0 64px;border-radius:10px;object-fit:contain;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/14px 14px}
+.jitem .jtx{flex:1;min-width:0}
+.jitem .jtx b{display:block}
+.jitem .jtx small{color:var(--mute,#777)}
+.jitem .jrm{min-width:44px;min-height:44px;border:0;background:none;font-size:22px;color:var(--ink);cursor:pointer}
+.jadj{margin:14px 0;padding:12px;border:1.5px solid var(--line);border-radius:16px;background:var(--card)}
+.jadj .field{margin:8px 0 0}
+.jadj input[type=range]{width:100%}
+.chips.small .chip{min-height:38px;padding:0 12px;font-size:14px}

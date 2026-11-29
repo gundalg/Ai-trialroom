@@ -32,7 +32,8 @@ const TR = (() => {
       { id: 'salwar', name: 'Salwar kameez', parts: [['kameez', 'Kameez', '#127a78'], ['salwar', 'Salwar', '#f4ecd8'], ['dupatta', 'Dupatta', '#d4af37']], photo: 'Kameez fabric photo' },
       { id: 'kurti', name: 'Kurti & leggings', parts: [['kurti', 'Kurti', '#e8701a'], ['leggings', 'Leggings', '#f4ecd8']], photo: 'Kurti fabric photo' },
       { id: 'gown', name: 'Party gown', parts: [['gown', 'Gown', '#1a2547']], photo: 'Gown fabric photo' },
-      { id: 'officeF', name: 'Office formal', parts: [['blazer', 'Blazer', '#1a2547'], ['top', 'Top', '#f8f8f6'], ['pant', 'Trousers', '#1a2547']], photo: null }
+      { id: 'officeF', name: 'Office formal', parts: [['blazer', 'Blazer', '#1a2547'], ['top', 'Top', '#f8f8f6'], ['pant', 'Trousers', '#1a2547']], photo: null },
+      { id: 'own', name: 'Own clothes (jewellery only)', parts: [['own', 'Own clothes', '#000000']], photo: null, own: true }
     ],
     male: [
       { id: 'suit', name: 'Two-piece suit', parts: [['suit', 'Suit', '#1a2547'], ['shirt', 'Shirt', '#f8f8f6'], ['tie', 'Tie', '#6e0f2d']], photo: 'Suit fabric photo' },
@@ -41,7 +42,8 @@ const TR = (() => {
       { id: 'shirt', name: 'Formal shirt & trousers', parts: [['shirt', 'Shirt', '#87c2e8'], ['pant', 'Trousers', '#36393f'], ['tie', 'Tie', '#2948a8']], photo: 'Shirt fabric photo' },
       { id: 'blazer', name: 'Blazer & chinos', parts: [['blazer', 'Blazer', '#2948a8'], ['shirt', 'Shirt', '#f8f8f6'], ['pant', 'Chinos', '#d8c3a0']], photo: 'Blazer fabric photo' },
       { id: 'sherwani', name: 'Sherwani', parts: [['sherwani', 'Sherwani', '#f4ecd8'], ['churidar', 'Churidar', '#f4ecd8'], ['trim', 'Embroidery', '#d4af37']], photo: 'Sherwani fabric photo' },
-      { id: 'kurta', name: 'Kurta pyjama', parts: [['kurta', 'Kurta', '#f4ecd8'], ['pyjama', 'Pyjama', '#f8f8f6']], photo: 'Kurta fabric photo' }
+      { id: 'kurta', name: 'Kurta pyjama', parts: [['kurta', 'Kurta', '#f4ecd8'], ['pyjama', 'Pyjama', '#f8f8f6']], photo: 'Kurta fabric photo' },
+      { id: 'own', name: 'Own clothes (jewellery only)', parts: [['own', 'Own clothes', '#000000']], photo: null, own: true }
     ]
   };
   const CODES = [
@@ -50,7 +52,8 @@ const TR = (() => {
     { id: 'office', name: 'Office daily', outfits: ['shirt', 'blazer'], outfit: 'shirt', colors: { shirt: '#87c2e8', pant: '#36393f', tie: 'none' } },
     { id: 'boardroom', name: 'Boardroom', outfits: ['suit3', 'suit'], outfit: 'suit3', colors: { suit: '#36393f', vest: '#36393f', shirt: '#f8f8f6', tie: '#1a2547' } },
     { id: 'blacktie', name: 'Black tie', outfits: ['tux', 'suit'], outfit: 'tux', colors: { suit: '#141414', shirt: '#f8f8f6', tie: '#141414' } },
-    { id: 'ethnic', name: 'Ethnic formal', outfits: ['sherwani', 'kurta'], outfit: 'sherwani', colors: { sherwani: '#f4ecd8', churidar: '#f4ecd8', trim: '#d4af37' } }
+    { id: 'ethnic', name: 'Ethnic formal', outfits: ['sherwani', 'kurta'], outfit: 'sherwani', colors: { sherwani: '#f4ecd8', churidar: '#f4ecd8', trim: '#d4af37' } },
+    { id: 'own', name: 'Own clothes (jewellery only)', outfits: ['own'], outfit: 'own', colors: {} }
   ];
   const BGS = [
     { id: 'silk', name: 'Silk saree gallery', g: 'female' },
@@ -160,7 +163,9 @@ const TR = (() => {
     ctx.strokeStyle = shade(sk, -0.35); ctx.lineWidth = 3 * s; ctx.beginPath(); ctx.arc(cx, top + headR * 1.3, 16 * s, 0.2, Math.PI - 0.2); ctx.stroke();
     if (f) { ctx.fillStyle = '#c8102e'; ctx.beginPath(); ctx.arc(cx, top + headR * 0.82, 4 * s, 0, 7); ctx.fill(); }
     ctx.restore();
-    return { cx, top, neckY, shY, sh, waistY, hipY, kneeY, footY, bottom: footY, waistHalf: waist, hipHalf: hip, armOut: sh + 30 * s, model: true };
+    const face = { earL: [cx - headR * 0.86, top + headR * 1.2], earR: [cx + headR * 0.86, top + headR * 1.2], chin: [cx, top + 2 * headR],
+      brow: [cx, top + headR * 0.85], nose: [cx + 9 * s, top + headR * 1.3], faceW: headR * 1.72, faceH: headR * 1.15 };
+    return { cx, top, neckY, shY, sh, waistY, hipY, kneeY, footY, bottom: footY, waistHalf: waist, hipHalf: hip, armOut: sh + 30 * s, model: true, face };
   }
 
   /* ---------- segmentation ---------- */
@@ -531,6 +536,67 @@ const TR = (() => {
     ctx.restore();
   }
 
+  /* ---------- jewellery ---------- */
+  const JEWEL_TYPES = {
+    necklace: { name: 'Necklace', quick: true }, haar: { name: 'Long haar', quick: true }, earrings: { name: 'Earrings', quick: true },
+    tikka: { name: 'Maang tikka', quick: true }, nosering: { name: 'Nose ring', quick: true }, chain: { name: 'Chain', quick: true },
+    bangles: { name: 'Bangles', quick: false }, kada: { name: 'Kada / bracelet', quick: false }, ring: { name: 'Ring', quick: false }
+  };
+  // Remove a plain background (table, cloth, white card, velvet box) by its colour and crop to the jewellery.
+  function jewelCut(img) {
+    const sc = Math.min(1, 900 / Math.max(img.width, img.height)), w = Math.max(8, Math.round(img.width * sc)), h = Math.max(8, Math.round(img.height * sc));
+    const c = mk(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h), p = d.data;
+    const border = []; const add = i => border.push([p[i], p[i + 1], p[i + 2]]);
+    for (let i = 0; i < w; i += 2) { add(i * 4); add(((h - 1) * w + i) * 4); }
+    for (let j = 0; j < h; j += 2) { add(j * w * 4); add((j * w + w - 1) * 4); }
+    const med = k => border.map(q => q[k]).sort((a, b) => a - b)[border.length >> 1];
+    const bg = [med(0), med(1), med(2)];
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const k = (j * w + i) * 4, dd = Math.hypot(p[k] - bg[0], p[k + 1] - bg[1], p[k + 2] - bg[2]);
+      const a = dd < 26 ? 0 : dd > 58 ? 255 : (dd - 26) * 255 / 32; p[k + 3] = a;
+      if (a > 60) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
+    }
+    x.putImageData(d, 0, 0);
+    if (x1 < 0 || (x1 - x0) * (y1 - y0) > w * h * 0.97) { // nothing separated: use the whole photo, with soft edges
+      const o = mk(w, h), ox = o.getContext('2d'); ox.drawImage(img, 0, 0, w, h); ox.globalCompositeOperation = 'destination-in';
+      const gr = ox.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.max(w, h) * 0.62); gr.addColorStop(0, '#000'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      ox.fillStyle = gr; ox.fillRect(0, 0, w, h); o.plain = false; return o;
+    }
+    const pad = 2; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(w - 1, x1 + pad); y1 = Math.min(h - 1, y1 + pad);
+    const o = mk(x1 - x0 + 1, y1 - y0 + 1); o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height); o.plain = true;
+    return o;
+  }
+  // Earring photos usually show a pair: split into left and right pieces if there is a clear gap
+  function splitPair(cut) {
+    const w = cut.width, h = cut.height, d = cut.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+    const col = []; for (let i = 0; i < w; i++) { let n = 0; for (let j = 0; j < h; j++) if (d[(j * w + i) * 4 + 3] > 60) n++; col.push(n); }
+    let best = null, run = 0;
+    for (let i = Math.floor(w * 0.2); i < w * 0.8; i++) { if (col[i] === 0) { run++; if (!best || run > best.len) best = { len: run, end: i }; } else run = 0; }
+    if (!best || best.len < w * 0.04) return [cut, cut];
+    const mid = best.end - Math.floor(best.len / 2), crop = (a, b) => { const o = mk(b - a, h); o.getContext('2d').drawImage(cut, a, 0, b - a, h, 0, 0, b - a, h); return o; };
+    return [crop(0, mid), crop(mid, w)];
+  }
+  // Place one piece. adj = {s: size factor, dx, dy: offsets in face widths}
+  function drawJewel(ctx, F, jw) {
+    const t = jw.type, a = jw.adj || { s: 1, dx: 0, dy: 0 }, fw = F.faceW, fh = F.faceH;
+    const put = (im, cxp, top, width, anchor) => {
+      const w = width * a.s, h = w * im.height / im.width, x = cxp - w / 2 + a.dx * fw, y = (anchor === 'bottom' ? top - h : anchor === 'center' ? top - h / 2 : top) + a.dy * fw;
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = Math.max(3, w * 0.03); ctx.shadowOffsetY = Math.max(1, w * 0.01);
+      ctx.drawImage(im, x, y, w, h); ctx.restore();
+    };
+    if (t === 'necklace') put(jw.cut, F.chin[0], F.chin[1] + fh * 0.35, fw * 1.45, 'top');
+    else if (t === 'haar') put(jw.cut, F.chin[0], F.chin[1] + fh * 0.28, fw * 1.6, 'top');
+    else if (t === 'chain') put(jw.cut, F.chin[0], F.chin[1] + fh * 0.4, fw * 1.3, 'top');
+    else if (t === 'tikka') put(jw.cut, F.brow[0], F.brow[1] - fh * 0.08, fw * 0.17, 'bottom');
+    else if (t === 'nosering') put(jw.cut, F.nose[0] + fw * 0.05, F.nose[1] + fh * 0.04, fw * 0.17, 'center');
+    else if (t === 'earrings') {
+      const [l, r] = jw.pair || [jw.cut, jw.cut], ew = fw * 0.22;
+      put(l, F.earL[0] - fw * 0.04, F.earL[1], ew, 'top'); put(r, F.earR[0] + fw * 0.04, F.earR[1], ew, 'top');
+    }
+  }
+
   /* ---------- prepare the person once per photo ---------- */
   async function preparePerson(src) {
     // src: {img} for photos, or {model:{gender,skin}}
@@ -548,6 +614,22 @@ const TR = (() => {
     const mc = pm.getContext('2d'); mc.filter = 'blur(2px)'; mc.drawImage(m, dx, dy, dw, dh); mc.filter = 'none';
     const g = geometryFromMask(pm);
     if (!g) return { person, mask: pm, g: null, cut: false, method, fit: [dx, dy, dw, dh], img };
+    let face = null, faceFound = false;
+    try {
+      const L = (typeof GENDER !== 'undefined' && GENDER.landmarks) ? await GENDER.landmarks(img) : null;
+      if (L) {
+        const m = p => [p[0] * s + dx, p[1] * s + dy];
+        const brow = m(L.brow), chin = m(L.chin);
+        face = { earL: m(L.earL), earR: m(L.earR), chin, brow, nose: m(L.nose), faceW: L.faceW * s, faceH: Math.max(10, chin[1] - brow[1]) };
+        faceFound = true;
+      }
+    } catch (e) { face = null; }
+    if (!face) { // estimate from the body outline (less exact; the user can fine-tune)
+      const fw = g.sh * 0.62, fh = fw * 0.75, chinY = g.neckY - fw * 0.12;
+      face = { earL: [g.cx - fw * 0.52, chinY - fh * 0.62], earR: [g.cx + fw * 0.52, chinY - fh * 0.62], chin: [g.cx, chinY], brow: [g.cx, chinY - fh],
+        nose: [g.cx + fw * 0.08, chinY - fh * 0.45], faceW: fw, faceH: fh };
+    }
+    g.face = face; g.faceFound = faceFound;
     return { person, mask: pm, g, cut: method !== 'none', method, fit: [dx, dy, dw, dh], img };
   }
 
@@ -564,6 +646,14 @@ const TR = (() => {
     const cut = mk(W, H), c = cut.getContext('2d'); c.drawImage(P.person, 0, 0); c.globalCompositeOperation = 'destination-in'; c.drawImage(P.mask, 0, 0);
     if (useBg) { o.fillStyle = 'rgba(0,0,0,.28)'; o.beginPath(); o.ellipse(g.cx, Math.min(g.footY, H - 80), g.sh * 1.4, 18, 0, 0, 7); o.fill(); o.drawImage(cut, 0, 0); }
     else if (!P.img) o.drawImage(cut, 0, 0);
+    if (st.outfit !== 'own') dressUp(o, P, st, g, cut);
+    // 4b. jewellery (over the face/neck; only types that can be placed on the phone)
+    if (st.jewels && g.face) for (const jw of st.jewels) if (JEWEL_TYPES[jw.type] && JEWEL_TYPES[jw.type].quick && jw.cut) drawJewel(o, g.face, jw);
+    // 5. branding
+    brand(o, st, assets);
+    return out;
+  }
+  function dressUp(o, P, st, g, cut) {
     // 3. garment layers + lighting from the original photo (folds, shadows)
     const layers = drawGarment(st, g, P.mask);
     const gar = mk(W, H), gc = gar.getContext('2d'); for (const L of layers) gc.drawImage(L, 0, 0);
@@ -576,9 +666,6 @@ const TR = (() => {
     const hg = hc.createLinearGradient(0, g.neckY - 14, 0, g.neckY + 2); hg.addColorStop(0, '#000'); hg.addColorStop(1, 'rgba(0,0,0,0)'); hc.fillStyle = hg; hc.fillRect(0, 0, W, g.neckY + 2);
     hc.clearRect(0, g.neckY + 2, W, H);
     o.drawImage(head, 0, 0);
-    // 5. branding
-    brand(o, st, assets);
-    return out;
   }
 
   function brandImage(img, st, assets) {
@@ -589,5 +676,5 @@ const TR = (() => {
     brand(o, st, assets); return out;
   }
 
-  return { setStaff: v => { staffMark = !!v; }, brandImage, W, H, PALETTE, OUTFITS, CODES, BGS, SKINS, drawBg, drawModel, preparePerson, compose, photoTile, borderTile, recolorTile, avgColor, mk, disableAI: false, _geometryFromMask: geometryFromMask };
+  return { JEWEL_TYPES, jewelCut, splitPair, setStaff: v => { staffMark = !!v; }, brandImage, W, H, PALETTE, OUTFITS, CODES, BGS, SKINS, drawBg, drawModel, preparePerson, compose, photoTile, borderTile, recolorTile, avgColor, mk, disableAI: false, _geometryFromMask: geometryFromMask };
 })();

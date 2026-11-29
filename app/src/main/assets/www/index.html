@@ -176,7 +176,7 @@
 
   <!-- Customer -->
   <section class="screen" id="s-customer">
-    <header class="top"><button class="back" data-back>‹</button><span>Step 1 of 4 · Photo</span></header>
+    <header class="top"><button class="back" data-back>‹</button><span>Step 1 of 5 · Photo</span></header>
     <div class="pad">
       <h2 id="custTitle">Customer photo</h2>
       <div class="seg" id="genderSeg">
@@ -202,7 +202,7 @@
 
   <!-- Outfit -->
   <section class="screen" id="s-outfit">
-    <header class="top"><button class="back" data-back>‹</button><span>Step 2 of 4 · Outfit</span></header>
+    <header class="top"><button class="back" data-back>‹</button><span>Step 2 of 5 · Outfit</span></header>
     <div class="pad">
       <h2>Choose the outfit</h2>
       <div id="codeBox" class="hidden">
@@ -232,7 +232,7 @@
 
   <!-- Colours -->
   <section class="screen" id="s-colors">
-    <header class="top"><button class="back" data-back>‹</button><span>Step 3 of 4 · Colours</span></header>
+    <header class="top"><button class="back" data-back>‹</button><span>Step 3 of 5 · Colours</span></header>
     <div class="pad">
       <h2>Pick colours</h2>
       <p class="sub">Tap a part, then tap a colour. Each square is 1 inch.</p>
@@ -244,9 +244,28 @@
     </div>
   </section>
 
+  <!-- Jewellery -->
+  <section class="screen" id="s-jewels">
+    <header class="top"><button class="back" data-back>‹</button><span>Step 4 of 5 · Jewellery</span></header>
+    <div class="pad">
+      <h2>Add jewellery <small class="opt">(optional)</small></h2>
+      <p class="sub">Take a real photo of any jewellery from your shop or home. Up to 5 pieces.</p>
+      <h3><span class="stepn">1</span>What is it?</h3>
+      <div class="chips" id="jewelTypes"></div>
+      <h3><span class="stepn">2</span>Photo of the jewellery</h3>
+      <div class="row pick">
+        <label class="btn ghost cam" for="jewelFile">🖼 From gallery<input type="file" accept="image/*" id="jewelFile" hidden></label>
+        <label class="btn cam">📷 Live photo<input type="file" accept="image/*" capture="environment" id="jewelCam" hidden></label>
+      </div>
+      <p class="note" id="jewelNote">Tip: keep the piece on a plain cloth or white paper. Box, stand and hands are removed by Real AI.</p>
+      <div class="jlist" id="jewelList"></div>
+      <button class="btn" id="btnJewelsNext">Next</button>
+    </div>
+  </section>
+
   <!-- Background -->
   <section class="screen" id="s-bg">
-    <header class="top"><button class="back" data-back>‹</button><span>Step 4 of 4 · Showroom</span></header>
+    <header class="top"><button class="back" data-back>‹</button><span>Step 5 of 5 · Showroom</span></header>
     <div class="pad">
       <h2>Choose a showroom</h2>
       <div class="seg" id="modeSeg">
@@ -271,6 +290,13 @@
           <div class="qc-head"><b>Change colour</b><span class="note" id="qcNote"></span></div>
           <div class="qc-parts" id="qcParts"></div>
           <div class="qc-sw" id="qcSw"></div>
+        </div>
+        <div class="jadj hidden" id="jadj">
+          <div class="qc-head"><b>Adjust jewellery</b><span class="note">Slide to fit, the look updates</span></div>
+          <div class="chips small" id="jadjPick"></div>
+          <label class="field"><span>Size</span><input type="range" id="jSize" min="50" max="180" step="5" value="100"></label>
+          <label class="field"><span>Up / down</span><input type="range" id="jY" min="-40" max="40" step="2" value="0"></label>
+          <label class="field"><span>Left / right</span><input type="range" id="jX" min="-40" max="40" step="2" value="0"></label>
         </div>
         <label class="field fit"><span>Fit: move neckline <small id="aiNote"></small></span>
           <input type="range" id="neckAdj" min="-6" max="6" step="1" value="0"></label>

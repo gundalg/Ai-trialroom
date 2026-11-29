@@ -98,7 +98,7 @@ with sync_playwright() as p:
         for part, col in (colors or {}).items():
             pg.click(f'.part[data-p={part}]'); pg.click(f'.sw[data-h="{col}"]')
         if multi != pg.is_checked('#multi'): pg.click('#multi')
-        pg.click('#btnColorsNext')
+        pg.click('#btnColorsNext'); pg.click('#btnJewelsNext')
         if bg: pg.click(f'.bgc[data-b={bg}]')
         pg.click('#btnGenerate')
         pg.wait_for_selector('#resultWrap:not(.hidden)', timeout=60000)
@@ -248,6 +248,7 @@ with sync_playwright() as p:
     def to_bg(gender, photo=None, model=None, outfit=None, fabric=None, cam=False):
         if act() == 's-result': pg.click('#btnEdit')
         if act() == 's-bg': pg.click('#s-bg [data-back]')
+        if act() == 's-jewels': pg.click('#s-jewels [data-back]')
         if act() == 's-colors': pg.click('#s-colors [data-back]')
         if act() == 's-outfit': pg.click('#s-outfit [data-back]')
         if act() == 's-home': pg.click('#btnNewTrial')
@@ -259,7 +260,7 @@ with sync_playwright() as p:
         if gender == 'male' and outfit: pg.click(f'#codes .chip[data-c={CODE_FOR[outfit]}]')
         if outfit: pg.click(f'#outfits .chip[data-o={outfit}]')
         if fabric: pg.set_input_files('#garCam' if cam else '#garFile', fx(fabric)); pg.wait_for_selector('#garPrev:not(.hidden)')
-        pg.click('#btnOutfitNext'); pg.click('#btnColorsNext')
+        pg.click('#btnOutfitNext'); pg.click('#btnColorsNext'); pg.click('#btnJewelsNext')
 
     def opens(sel):
         with pg.expect_file_chooser(timeout=5000) as fc: pg.click(sel)
@@ -355,19 +356,19 @@ with sync_playwright() as p:
     pg.evaluate("ATR.state().aiKey=null"); pg.evaluate("ATR.temp().mode='quick'")
     if act() != 's-home': pg.evaluate("ATR.back()")
     to_bg('female', photo='cust_female_plain.jpg', outfit='saree', fabric='saree_red_butti.jpg')
-    pg.click('#s-bg [data-back]')
+    pg.click('#s-bg [data-back]'); pg.click('#s-jewels [data-back]')
     check('border shows as locked to the photo', 'same as photo' in pg.inner_text('.part[data-p=border]'))
     pg.click('.part[data-p=border]'); check('no colour squares for the locked border', pg.is_hidden('#swatches') and 'border stays exactly' in pg.inner_text('#colorHint'))
     pg.click('.part[data-p=body]'); check('saree colour offers "Original" plus colours', pg.is_visible('.sw[data-h=orig]'))
     pg.click('.sw[data-h="#1a2547"]'); check('saree recoloured, photo kept', pg.evaluate("ATR.temp().recolor") == '#1a2547' and pg.evaluate("!!ATR.temp().fabric"))
     shot('recolor_01_colours')
     if not pg.is_checked('#multi'): pg.click('#multi')
-    pg.click('#btnColorsNext'); pg.click('.bgc[data-b=silk]'); pg.click('#modeQuick'); pg.click('#btnGenerate'); pg.wait_for_selector('#resultWrap:not(.hidden)', timeout=60000)
+    pg.click('#btnColorsNext'); pg.click('#btnJewelsNext'); pg.click('.bgc[data-b=silk]'); pg.click('#modeQuick'); pg.click('#btnGenerate'); pg.wait_for_selector('#resultWrap:not(.hidden)', timeout=60000)
     labels = pg.evaluate("ATR.temp().results.map(r=>r.label)")
     check('4 looks, all with the same border', len(labels) == 4 and all('same border' in l for l in labels) and 'Navy' in labels[0], labels)
     shot('recolor_02_result')
     pg.evaluate("ATR.state().aiKey='AQ.TestAuthKey_0123456789abcdefghijklmnopqrstuvwxyz'")
-    pg.click('#btnEdit'); pg.click('#btnOutfitNext'); pg.click('#btnColorsNext'); pg.click('#modeAI')
+    pg.click('#btnEdit'); pg.click('#btnOutfitNext'); pg.click('#btnColorsNext'); pg.click('#btnJewelsNext'); pg.click('#modeAI')
     calls.clear(); mode['v'] = 'ok'; pg.click('#btnGenerate'); pg.wait_for_selector('#resultWrap:not(.hidden)', timeout=30000)
     pr = json.loads([c for c in calls if c[0] == 'POST' and c[2]][0][2])['contents'][0]['parts'][0]['text']
     check('AI told: change only body colour to navy, keep border exactly', 'ONLY its main body colour changed to navy' in pr and 'border must match the saree photo exactly' in pr)
@@ -428,7 +429,7 @@ with sync_playwright() as p:
     pg.set_input_files('#garFile', fx('saree_red_butti.jpg')); pg.wait_for_selector('#garPrev:not(.hidden)')
     pg.click('#btnOutfitNext');
     if pg.is_checked('#multi'): pg.click('#multi')
-    pg.click('#btnColorsNext'); pg.click('#modeQuick'); pg.click('#btnGenerate'); pg.wait_for_selector('#resultWrap:not(.hidden)', timeout=60000)
+    pg.click('#btnColorsNext'); pg.click('#btnJewelsNext'); pg.click('#modeQuick'); pg.click('#btnGenerate'); pg.wait_for_selector('#resultWrap:not(.hidden)', timeout=60000)
     check('colour bar shown next to the look', pg.is_visible('#qcolors') and pg.evaluate("document.querySelectorAll('#qcSw button').length") >= 15)
     check('saree border not offered (stays as photo)', pg.query_selector('#qcParts button[data-p=border]') is None and 'border stays the same' in pg.inner_text('#qcNote'))
     before = pg.evaluate("document.getElementById('resultImg').src.length")
@@ -443,7 +444,7 @@ with sync_playwright() as p:
     pg.click('#qcSw button[data-h="#d6247a"]') if False else None
     for _ in range(8):
         if act() == 's-home' or not pg.evaluate("ATR.back()"): break
-    pg.click('#btnNewTrial'); pg.click('#gMale'); pg.click('.model[data-i="0"]'); cust_next(); pg.click('#codes .chip[data-c=bizformal]'); pg.click('#btnOutfitNext'); pg.click('#btnColorsNext'); pg.click('#modeQuick'); pg.click('#btnGenerate'); pg.wait_for_selector('#resultWrap:not(.hidden)', timeout=60000)
+    pg.click('#btnNewTrial'); pg.click('#gMale'); pg.click('.model[data-i="0"]'); cust_next(); pg.click('#codes .chip[data-c=bizformal]'); pg.click('#btnOutfitNext'); pg.click('#btnColorsNext'); pg.click('#btnJewelsNext'); pg.click('#modeQuick'); pg.click('#btnGenerate'); pg.wait_for_selector('#resultWrap:not(.hidden)', timeout=60000)
     parts = pg.evaluate("[...document.querySelectorAll('#qcParts button')].map(b=>b.dataset.p)")
     check('men: suit, shirt and tie colours offered', parts == ['suit', 'shirt', 'tie'], parts)
     check('men get suiting colours (navy, charcoal, black…)', all(pg.query_selector(f'#qcSw button[data-h="{c}"]') for c in ['#1a2547', '#36393f', '#141414']))
@@ -451,6 +452,156 @@ with sync_playwright() as p:
     check('men: suit colour changes instantly', pg.evaluate("ATR.temp().colors.suit") == '#36393f' and 'Charcoal' in pg.evaluate("ATR.temp().results[0].label"))
     pg.click('#qcParts button[data-p=shirt]'); check('shirt colours offered', pg.query_selector('#qcSw button[data-h="#87c2e8"]') is not None)
     shot('qc_male_suit')
+
+
+    # ---------- Jewellery: real photos, cut-out, face placement, adjust, own clothes, Real AI ----------
+    from PIL import ImageDraw as _Dr, ImageFilter as _Fl
+    import math as _m
+    def jewel_fixture(name, kind, bgc=(250, 250, 248)):
+        im = _Im.new('RGB', (900, 700), bgc); d = _Dr.Draw(im)
+        gold, ruby, em = (212, 165, 40), (170, 20, 50), (20, 120, 70)
+        if kind == 'necklace':
+            for k in range(29):
+                a = _m.pi * (0.1 + 0.8 * k / 28); x, y = 450 - 330 * _m.cos(a), 120 + 330 * _m.sin(a)
+                d.ellipse([x - 16, y - 16, x + 16, y + 16], fill=gold, outline=(140, 100, 20), width=3)
+            d.polygon([(450, 450), (410, 520), (450, 600), (490, 520)], fill=ruby, outline=gold)
+        elif kind == 'earrings':
+            for cx in (250, 650):
+                d.ellipse([cx - 25, 120, cx + 25, 170], fill=gold); d.ellipse([cx - 55, 190, cx + 55, 330], fill=gold)
+                d.ellipse([cx - 25, 230, cx + 25, 290], fill=em)
+                for k in range(7): d.ellipse([cx - 55 + k * 16, 335, cx - 45 + k * 16, 365], fill=(240, 240, 235), outline=(120, 120, 120))
+        elif kind == 'bangles':
+            for k in range(3): d.ellipse([200 + k * 70, 150, 600 + k * 70, 550], outline=gold, width=26)
+        elif kind == 'tikka':
+            d.line([(450, 60), (450, 400)], fill=gold, width=10); d.ellipse([380, 380, 520, 560], fill=gold); d.ellipse([420, 430, 480, 510], fill=ruby)
+        im.filter(_Fl.GaussianBlur(0.8)).save(os.path.join(OUT, name), quality=93)
+        return os.path.join(OUT, name)
+    J_NECK = jewel_fixture('jewel_necklace.jpg', 'necklace'); J_EAR = jewel_fixture('jewel_earrings.jpg', 'earrings')
+    J_BANG = jewel_fixture('jewel_bangles.jpg', 'bangles', (60, 20, 40)); J_TIKKA = jewel_fixture('jewel_tikka.jpg', 'tikka', (230, 225, 215))
+    def b64f(p): return base64.b64encode(open(p, 'rb').read()).decode()
+
+    cutinfo = pg.evaluate("""(async()=>{ const L=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src='data:image/jpeg;base64,'+s});
+      const n=await L(%s), e=await L(%s), bg=await L(%s);
+      const c=TR.jewelCut(n), cd=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+      const ce=TR.jewelCut(e), pr=TR.splitPair(ce), cb=TR.jewelCut(bg);
+      const cbd=cb.getContext('2d').getImageData(0,0,cb.width,cb.height).data; let opaque=0; for(let i=3;i<cbd.length;i+=4) if(cbd[i]>200) opaque++;
+      return {plain:c.plain, w:c.width, h:c.height, corner:cd[3], centre:cd[((c.height-12)*c.width+Math.floor(c.width/2))*4+3],
+        pair:[pr[0].width,pr[1].width,ce.width], dark:cb.plain, darkFrac: opaque/(cb.width*cb.height)}; })()""" % (json.dumps(b64f(J_NECK)), json.dumps(b64f(J_EAR)), json.dumps(b64f(J_BANG))))
+    check('jewellery cut out from a plain background', cutinfo['plain'] and cutinfo['corner'] == 0 and cutinfo['w'] < 900 and cutinfo['h'] < 700, cutinfo)
+    check('jewellery pixels kept (pendant opaque)', cutinfo['centre'] > 200, cutinfo)
+    check('earring pair split into left and right pieces', cutinfo['pair'][0] < cutinfo['pair'][2] * 0.7 and cutinfo['pair'][1] < cutinfo['pair'][2] * 0.7, cutinfo)
+    check('works on a dark velvet background too', cutinfo['dark'] and 0.05 < cutinfo['darkFrac'] < 0.6, cutinfo)
+
+    pg.evaluate("GENDER.disabled=false")
+    lm = pg.evaluate("""(async()=>{ const i=await new Promise(r=>{const m=new Image();m.onload=()=>r(m);m.src='data:image/jpeg;base64,'+%s}); return await GENDER.landmarks(i); })()""" % json.dumps(b64f(os.path.join(OUT, 'real_woman.jpg'))))
+    check('face points found on a real photo', lm is not None and lm['earL'][0] < lm['chin'][0] < lm['earR'][0] and lm['brow'][1] < lm['nose'][1] < lm['chin'][1], lm and {k: lm[k] for k in ('earL', 'earR', 'chin', 'brow')})
+
+    for _ in range(8):
+        if act() == 's-home' or not pg.evaluate("ATR.back()"): break
+    pg.click('#btnNewTrial'); pg.click('#gFemale'); pg.evaluate("ATR.temp().src=null")
+    pg.set_input_files('#photoFile', os.path.join(OUT, 'real_woman.jpg')); pg.wait_for_function("ATR.temp().src && ATR.temp().src.img && !ATR.temp().src.checking", timeout=90000)
+    cust_next(); pg.click('#outfits .chip[data-o=saree]'); pg.click('#btnOutfitNext')
+    if pg.is_checked('#multi'): pg.click('#multi')
+    pg.click('#btnColorsNext'); check('colours -> jewellery step', act() == 's-jewels' and '4 of 5' in pg.inner_text('#s-jewels header'))
+    check('jewellery is optional (Skip button)', 'Skip' in pg.inner_text('#btnJewelsNext'))
+    types = pg.evaluate("[...document.querySelectorAll('#jewelTypes .chip')].map(c=>c.dataset.t)")
+    check('all jewellery types for women', types == ['necklace', 'haar', 'earrings', 'tikka', 'nosering', 'chain', 'bangles', 'kada', 'ring'], types)
+    pg.set_input_files('#jewelFile', fx('not_image.txt')); pg.wait_for_timeout(300); check('non-image jewellery photo rejected', pg.evaluate("ATR.temp().jewels.length") == 0)
+    pg.click('#jewelTypes .chip[data-t=necklace]'); pg.set_input_files('#jewelFile', J_NECK); pg.wait_for_function("ATR.temp().jewels.length==1")
+    pg.click('#jewelTypes .chip[data-t=earrings]'); pg.set_input_files('#jewelCam', J_EAR); pg.wait_for_function("ATR.temp().jewels.length==2")
+    check('jewellery from gallery and live photo', pg.evaluate("ATR.temp().jewels.map(j=>j.type)") == ['necklace', 'earrings'])
+    pg.click('#jewelTypes .chip[data-t=bangles]'); check('bangles marked as Real AI only', 'Real AI' in pg.inner_text('#jewelNote'))
+    pg.set_input_files('#jewelFile', J_BANG); pg.wait_for_function("ATR.temp().jewels.length==3")
+    pg.click('#jewelTypes .chip[data-t=necklace]'); pg.set_input_files('#jewelFile', J_NECK); pg.wait_for_timeout(500)
+    check('same placed type replaces the old one', pg.evaluate("ATR.temp().jewels.filter(j=>j.type==='necklace').length") == 1 and pg.evaluate("ATR.temp().jewels.length") == 3)
+    pg.click('.jrm[data-i="1"]'); check('remove a piece', pg.evaluate("ATR.temp().jewels.map(j=>j.type)") == ['earrings', 'necklace'], pg.evaluate("ATR.temp().jewels.map(j=>j.type)"))
+    pg.click('#jewelTypes .chip[data-t=tikka]'); pg.set_input_files('#jewelFile', J_TIKKA); pg.wait_for_function("ATR.temp().jewels.length==3")
+    shot('jewel_01_list')
+    pg.click('#btnJewelsNext'); check('jewellery -> showroom', act() == 's-bg' and '5 of 5' in pg.inner_text('#s-bg header'))
+    pg.click('.bgc[data-b=silk]'); pg.click('#modeQuick'); pg.click('#btnGenerate'); pg.wait_for_selector('#resultWrap:not(.hidden)', timeout=90000)
+    lab = pg.evaluate("ATR.temp().results[0].label")
+    check('look label lists the jewellery', 'necklace' in lab and 'earrings' in lab and 'tikka' in lab, lab)
+    check('face points used (not estimate)', pg.evaluate("ATR.temp().P.g.faceFound") is True)
+    check('"Adjust jewellery" shown with a picker', pg.is_visible('#jadj') and pg.evaluate("document.querySelectorAll('#jadjPick .chip').length") == 3)
+    place = pg.evaluate("""(()=>{ const P=ATR.temp().P, F=P.g.face; const base={outfit:'saree',colors:{body:'#6e0f2d',border:'#d4af37',blouse:'#d4af37'},bg:'silk',photoPart:'body',theme:'maroon',shop:null,label:''};
+      const a=TR.compose(P,base,{}).getContext('2d'), b=TR.compose(P,Object.assign({},base,{jewels:ATR.temp().jewels}),{}).getContext('2d');
+      const diff=(x0,y0,x1,y1)=>{x0=Math.round(x0);y0=Math.round(y0);const w=Math.round(x1-x0),h=Math.round(y1-y0),A=a.getImageData(x0,y0,w,h).data,B=b.getImageData(x0,y0,w,h).data;let n=0;for(let i=0;i<A.length;i+=4)if(Math.abs(A[i]-B[i])+Math.abs(A[i+1]-B[i+1])+Math.abs(A[i+2]-B[i+2])>40)n++;return n/(w*h);};
+      const fw=F.faceW, fh=F.faceH;
+      return { neck: diff(F.chin[0]-fw*0.7, F.chin[1]+fh*0.3, F.chin[0]+fw*0.7, F.chin[1]+fh*1.6),
+        earL: diff(F.earL[0]-fw*0.2, F.earL[1], F.earL[0]+fw*0.1, F.earL[1]+fh*0.6), earR: diff(F.earR[0]-fw*0.1, F.earR[1], F.earR[0]+fw*0.2, F.earR[1]+fh*0.6),
+        forehead: diff(F.brow[0]-fw*0.12, F.brow[1]-fh*0.6, F.brow[0]+fw*0.12, F.brow[1]),
+        eyes: diff(F.brow[0]-fw*0.45, F.brow[1]+fh*0.08, F.brow[0]-fw*0.12, F.brow[1]+fh*0.3), far: diff(10,1000,200,1190) }; })()""")
+    check('necklace placed on the neck', place['neck'] > 0.08, place)
+    check('earrings placed at both ears', place['earL'] > 0.04 and place['earR'] > 0.04, place)
+    check('maang tikka placed on the forehead', place['forehead'] > 0.05, place)
+    check('eyes and far areas untouched', place['eyes'] < 0.02 and place['far'] == 0, place)
+    shot('jewel_02_result')
+    src0 = pg.evaluate("document.getElementById('resultImg').src")
+    pg.click('#jadjPick .chip >> nth=1'); pg.fill('#jSize', '140'); pg.dispatch_event('#jSize', 'change')
+    pg.wait_for_function("document.getElementById('resultImg').src !== %s" % json.dumps(src0), timeout=30000)
+    check('size slider re-renders the selected piece', pg.evaluate("ATR.temp().jewels.filter(j=>j.type!=='bangles')[1].adj.s") == 1.4 and act() == 's-result')
+    src1 = pg.evaluate("document.getElementById('resultImg').src"); pg.fill('#jY', '10'); pg.dispatch_event('#jY', 'change')
+    pg.wait_for_function("document.getElementById('resultImg').src !== %s" % json.dumps(src1), timeout=30000)
+    check('up/down slider moves it', pg.evaluate("ATR.temp().jewels.filter(j=>j.type!=='bangles')[1].adj.dy") == 0.1)
+    src2 = pg.evaluate("document.getElementById('resultImg').src"); pg.click('#qcSw button[data-h="#0b6e8c"]')
+    pg.wait_for_function("document.getElementById('resultImg').src !== %s" % json.dumps(src2), timeout=30000)
+    check('colour change keeps the jewellery', 'necklace' in pg.evaluate("ATR.temp().results[0].label"))
+    shot('jewel_03_adjusted')
+
+    # Real AI: jewellery photos are sent after the person (and garment), prompt names each piece
+    pg.evaluate("ATR.state().aiKey='AQ.TestAuthKey_0123456789abcdefghijklmnopqrstuvwxyz'")
+    pg.click('#btnEdit'); pg.click('#btnOutfitNext'); pg.click('#btnColorsNext'); pg.click('#btnJewelsNext'); pg.click('#modeAI')
+    calls.clear(); mode['v'] = 'ok'; pg.click('#btnGenerate'); pg.wait_for_selector('#resultWrap:not(.hidden)', timeout=30000)
+    body = json.loads([c for c in calls if c[0] == 'POST' and c[2]][0][2]); parts = body['contents'][0]['parts']; pr = parts[0]['text']
+    nimg = len([q for q in parts if 'inline_data' in q or 'inlineData' in q])
+    check('AI gets person + 3 jewellery photos', nimg == 4, nimg)
+    check('AI prompt places each piece exactly', 'second image is a real photo of a pair of earrings' in pr and 'third image is a real photo of a necklace' in pr and 'fourth image is a real photo of a maang tikka' in pr and 'Ignore the jewellery box' in pr, pr[:300])
+    check('AI keeps the face, changes clothing + jewellery', 'Change only the clothing, the jewellery and the background' in pr)
+    check('adjust panel hidden for AI photos', pg.is_hidden('#jadj'))
+    pg.evaluate("ATR.state().aiKey=null"); pg.evaluate("ATR.temp().mode='quick'")
+
+    # Own clothes (jewellery only): no outfit drawn, colours step skipped
+    pg.click('#btnEdit'); pg.click('#outfits .chip[data-o=own]')
+    check('own clothes explained', 'stays exactly' in pg.inner_text('#outfitHint') and pg.is_hidden('#garmentBox'))
+    pg.click('#btnOutfitNext'); check('own clothes skips colours, goes to jewellery', act() == 's-jewels')
+    pg.click('#btnJewelsNext'); pg.click('.bgc[data-b=original]'); pg.click('#modeQuick'); pg.click('#btnGenerate'); pg.wait_for_selector('#resultWrap:not(.hidden)', timeout=60000)
+    check('own clothes: no colour bar or neckline slider', pg.is_hidden('#qcolors') and pg.is_hidden('#neckAdj'))
+    check('own clothes label', pg.evaluate("ATR.temp().results[0].label").startswith('Own clothes · + '))
+    keep = pg.evaluate("""(()=>{ const P=ATR.temp().P, st={outfit:'own',colors:{},bg:'original',theme:'maroon',shop:null,label:''};
+      const o=TR.compose(P,st,{}).getContext('2d').getImageData(0,0,900,1200).data, per=P.person.getContext('2d').getImageData(0,0,900,1200).data, m=P.mask.getContext('2d').getImageData(0,0,900,1200).data;
+      let n=0,bad=0; for(let y=Math.floor(P.g.shY);y<Math.min(1050,P.g.hipY);y++)for(let x=0;x<900;x+=2){const i=(y*900+x)*4; if(m[i+3]>250){n++; if(Math.abs(o[i]-per[i])+Math.abs(o[i+1]-per[i+1])+Math.abs(o[i+2]-per[i+2])>12)bad++;}} return {n,bad}; })()""")
+    check("own clothes: customer's dress pixels unchanged", keep['n'] > 1000 and keep['bad'] / keep['n'] < 0.01, keep)
+    shot('jewel_04_own_clothes')
+    pg.evaluate("GENDER.disabled=true")
+
+    # face not found -> estimated placement still works, user told to adjust
+    for _ in range(8):
+        if act() == 's-home' or not pg.evaluate("ATR.back()"): break
+    pg.click('#btnNewTrial'); pg.click('#gFemale'); pg.evaluate("ATR.temp().src=null")
+    pg.set_input_files('#photoFile', fx('cust_female_plain.jpg')); pg.wait_for_selector('#photoPrev:not(.hidden)')
+    cust_next(); pg.click('#outfits .chip[data-o=lehenga]'); pg.click('#btnOutfitNext'); pg.click('#btnColorsNext')
+    pg.click('#jewelTypes .chip[data-t=haar]'); pg.set_input_files('#jewelFile', J_NECK); pg.wait_for_function("ATR.temp().jewels.length==1")
+    pg.click('#btnJewelsNext'); pg.click('#modeQuick'); pg.click('#btnGenerate'); pg.wait_for_selector('#resultWrap:not(.hidden)', timeout=60000)
+    check('no face points -> estimated placement + hint', pg.evaluate("ATR.temp().P.g.faceFound") is False and 'Adjust jewellery' in pg.inner_text('#toast'))
+
+    # AI model + jewellery; own clothes not offered for models; men's list; gender switch clears
+    pg.click('#btnEdit'); pg.click('#s-outfit [data-back]'); pg.evaluate("ATR.temp().src=null"); pg.click('.model[data-i="2"]'); cust_next()
+    check('own clothes not offered for AI models', pg.query_selector('#outfits .chip[data-o=own]') is None)
+    pg.click('#outfits .chip[data-o=saree]'); pg.click('#btnOutfitNext'); pg.click('#btnColorsNext'); pg.click('#btnJewelsNext'); pg.click('#modeQuick'); pg.click('#btnGenerate'); pg.wait_for_selector('#resultWrap:not(.hidden)', timeout=60000)
+    mplace = pg.evaluate("""(()=>{ const P=ATR.temp().P, F=P.g.face; return {ok: !!F && F.chin[1] > F.brow[1] && F.earR[0] > F.earL[0], model: P.method}; })()""")
+    check('AI model wears the jewellery', mplace['ok'] and 'haar' in pg.evaluate("ATR.temp().results[0].label"), mplace)
+    shot('jewel_05_model')
+    pg.click('#btnEdit'); pg.click('#s-outfit [data-back]'); pg.click('#gMale')
+    check('switching to men clears women\'s jewellery', pg.evaluate("ATR.temp().jewels.length") == 0)
+    pg.click('.model[data-i="0"]'); cust_next()
+    check('men: "Own clothes" dress code (not for models)', pg.query_selector('#codes .chip[data-c=own]') is None)
+    pg.click('#codes .chip[data-c=bizformal]'); pg.click('#btnOutfitNext'); pg.click('#btnColorsNext')
+    mt = pg.evaluate("[...document.querySelectorAll('#jewelTypes .chip')].map(c=>c.dataset.t)")
+    check("men's jewellery: chain, necklace, earrings, kada, ring", mt == ['necklace', 'earrings', 'chain', 'kada', 'ring'], mt)
+    pg.click('#jewelTypes .chip[data-t=chain]'); pg.set_input_files('#jewelFile', J_NECK); pg.wait_for_function("ATR.temp().jewels.length==1")
+    pg.click('#btnJewelsNext'); pg.click('#modeQuick'); pg.click('#btnGenerate'); pg.wait_for_selector('#resultWrap:not(.hidden)', timeout=60000)
+    check('men: chain on the suit look', 'chain' in pg.evaluate("ATR.temp().results[0].label"))
+    shot('jewel_06_male_chain')
 
 
     # ---------- Google Play edition: 1 month free, then ₹365/year (simulated Google Play) ----------
@@ -513,7 +664,7 @@ with sync_playwright() as p:
     s3.click('#btnAgree'); s3.fill('#pin1', PW); s3.fill('#pin2', PW); s3.click('#btnPin'); s3.wait_for_selector('#s-home.active')
     check('staff version: no subscription screen', s3.evaluate("document.querySelector('.screen.active').id") == 's-home')
     s3.click('#btnNewTrial'); s3.click('#gFemale'); s3.click('.model[data-i="1"]'); s3.click('#btnCustNext'); s3.wait_for_selector('#s-outfit.active')
-    s3.click('#btnOutfitNext'); s3.click('#btnColorsNext'); s3.click('#modeQuick'); s3.click('#btnGenerate'); s3.wait_for_selector('#resultWrap:not(.hidden)', timeout=60000)
+    s3.click('#btnOutfitNext'); s3.click('#btnColorsNext'); s3.click('#btnJewelsNext'); s3.click('#modeQuick'); s3.click('#btnGenerate'); s3.wait_for_selector('#resultWrap:not(.hidden)', timeout=60000)
     check('staff version: banner does not cover the buttons', s3.evaluate("(()=>{const b=document.getElementById('btnFinish').getBoundingClientRect(),s=document.getElementById('staffBanner').getBoundingClientRect();window.scrollTo(0,document.body.scrollHeight);const b2=document.getElementById('btnFinish').getBoundingClientRect();return b2.bottom<=s.top+1})()"))
     wm = s3.evaluate("""(async()=>{const P=await TR.preparePerson({model:{gender:'female',skin:TR.SKINS[0]}});
       const st={outfit:'saree',colors:{body:'#6e0f2d',border:'#d4af37',blouse:'#d4af37'},bg:'studio',photoPart:'body',theme:'maroon',shop:null,label:''};
@@ -544,7 +695,7 @@ with sync_playwright() as p:
         check(f'no sideways scrolling at {w}x{h} ({tag})', not bad, bad)
     for _ in range(8):
         if act() == 's-home' or not pg.evaluate("ATR.back()"): break
-    pg.set_viewport_size({'width': 1366, 'height': 768}); pg.click('#btnNewTrial'); pg.click('#gFemale'); pg.click('.model[data-i="1"]'); cust_next(); pg.click('#btnOutfitNext'); pg.click('#btnColorsNext'); pg.click('#modeQuick'); pg.click('#btnGenerate')
+    pg.set_viewport_size({'width': 1366, 'height': 768}); pg.click('#btnNewTrial'); pg.click('#gFemale'); pg.click('.model[data-i="1"]'); cust_next(); pg.click('#btnOutfitNext'); pg.click('#btnColorsNext'); pg.click('#btnJewelsNext'); pg.click('#modeQuick'); pg.click('#btnGenerate')
     pg.wait_for_selector('#resultWrap:not(.hidden)', timeout=60000); pg.wait_for_timeout(300); shot('size_computer_result')
     box = pg.evaluate("(()=>{const i=document.getElementById('resultImg').getBoundingClientRect(),b=document.getElementById('btnSave').getBoundingClientRect();return {img:[i.left,i.right,i.bottom],btn:[b.left,b.top]}})()")
     check('computer: result photo and buttons side by side', box['btn'][0] > box['img'][1] - 5 and box['img'][2] <= 768 + 400, box)

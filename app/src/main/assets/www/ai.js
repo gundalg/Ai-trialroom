@@ -150,25 +150,42 @@ const AI = (() => {
     }
     return 'the selected outfit';
   }
+  const JEWEL_TEXT = {
+    necklace: ['necklace', 'around the neck, resting on the collarbones'], haar: ['long haar necklace', 'around the neck, hanging down onto the chest'], chain: ['chain', 'around the neck'],
+    earrings: ['pair of earrings', 'one on each earlobe'], tikka: ['maang tikka', 'on the hair parting, with the pendant resting on the centre of the forehead'],
+    nosering: ['nose ring (nath)', 'on the nostril'], bangles: ['set of bangles', 'on both wrists'], kada: ['kada / bracelet', 'on the wrist'], ring: ['finger ring', 'on the ring finger, with the hand visible']
+  };
+  const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'];
   function buildPrompt(opt) {
-    // opt: {outfit, colorNames, hasFabric, bg, model:{gender, skin}|null, gender}
-    const look = outfitText(opt.outfit, opt.colorNames, opt.hasFabric, opt.recolorName);
+    // opt: {outfit, colorNames, hasFabric, own, jewels:[type], bg, model:{skinIndex}|null, gender}
+    const own = !!opt.own && !opt.model, jewels = opt.jewels || [];
+    const look = own ? null : outfitText(opt.outfit, opt.colorNames, opt.hasFabric, opt.recolorName);
     const bg = BG_TEXT[opt.bg];
     const lines = [];
+    let n = 0; const next = () => ORD[n++] || ('image ' + n);
     if (opt.model) {
       const tone = ['fair', 'wheatish', 'dusky'][opt.model.skinIndex] || 'wheatish';
       lines.push(`Create a photorealistic full-length fashion catalogue photo of a graceful Indian ${opt.gender === 'male' ? 'male' : 'female'} model with ${tone} skin, standing naturally and facing the camera.`);
       lines.push(`The model is wearing ${look}.`);
-      if (opt.hasFabric) lines.push('The first image is the garment reference. Use only the garment itself; ignore any mannequin, hands, hangers, tags, people, text or background in it.');
+      if (opt.hasFabric) lines.push(`The ${next()} image is the garment reference. Use only the garment itself; ignore any mannequin, hands, hangers, tags, people, text or background in it.`);
     } else {
-      lines.push('You are an expert fashion photo editor for an Indian clothing showroom.');
-      lines.push('The FIRST image is the real customer. ' + (opt.hasFabric ? 'The SECOND image shows the garment. It may be folded, on a mannequin, held by hands or photographed with a busy background: use only the garment fabric and design, and ignore mannequins, hands, hangers, price tags, other people, text, logos and background.' : ''));
-      lines.push(`Dress the customer from the first image in ${look}.`);
-      lines.push('Keep the customer\'s face, facial features, expression, skin tone, hairstyle, body shape, height and pose exactly the same — it must clearly be the same real person. Change only the clothing' + (bg ? ' and the background.' : '.'));
+      lines.push('You are an expert fashion and jewellery photo editor for an Indian showroom.');
+      lines.push(`The ${next()} image is the real customer.`);
+      if (own) lines.push('Keep the customer\'s own clothes exactly as they are: same garment, colours, pattern and folds.');
+      else {
+        if (opt.hasFabric) lines.push(`The ${next()} image shows the garment. It may be folded, on a mannequin, held by hands or photographed with a busy background: use only the garment fabric and design, and ignore mannequins, hands, hangers, price tags, other people, text, logos and background.`);
+        lines.push(`Dress the customer from the first image in ${look}.`);
+      }
+      lines.push('Keep the customer\'s face, facial features, expression, skin tone, hairstyle, body shape, height and pose exactly the same — it must clearly be the same real person. Change only ' + [own ? null : 'the clothing', jewels.length ? 'the jewellery' : null, bg ? 'the background' : null].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' and $1') + '.');
     }
-    if (opt.hasFabric && opt.outfit === 'saree') lines.push('The saree border must match the saree photo exactly: same pattern, same colours, same width, running along the bottom hem and the pallu edge.');
+    if (opt.hasFabric && !own && opt.outfit === 'saree') lines.push('The saree border must match the saree photo exactly: same pattern, same colours, same width, running along the bottom hem and the pallu edge.');
+    if (jewels.length) {
+      for (const t of jewels) { const [nm, where] = JEWEL_TEXT[t] || ['piece of jewellery', 'where it is normally worn']; lines.push(`The ${next()} image is a real photo of a ${nm}. Put exactly this piece on the ${opt.model ? 'model' : 'customer'}, ${where}.`); }
+      lines.push('Jewellery rules: copy every piece exactly from its photo — same design, shape, metal colour (gold, silver, platinum or antique), stones, pearls, enamel and number of strands. Do not invent, simplify or restyle it. Ignore the jewellery box, stand, display bust, tags, hands, cloth and background in those photos. Show each piece at a realistic life size for the body, with natural metal shine, sparkle and small shadows on the skin and clothes.');
+      if (jewels.some(t => ['bangles', 'kada', 'ring'].includes(t))) lines.push('Only if needed, move the hands slightly so the wrist and hand jewellery is clearly visible; do not change anything else about the person.');
+    }
     lines.push(bg ? `Background: ${bg}.` : 'Keep the original background exactly as it is.');
-    lines.push('Photorealistic result with natural fabric drape, folds, shadows and lighting that match the scene. Show the full body from head to feet in a 3:4 portrait frame. Do not add any text, logos or watermarks.');
+    lines.push(`Photorealistic result with ${own ? '' : 'natural fabric drape, folds, '}shadows and lighting that match the scene. Show the full body from head to feet in a 3:4 portrait frame. Do not add any text, logos or watermarks.`);
     return lines.join('\n');
   }
 

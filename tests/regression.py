@@ -588,7 +588,11 @@ with sync_playwright() as p:
     pg.click('#btnEdit'); pg.wait_for_selector('#s-outfit.active'); pg.click('#s-outfit [data-back]'); pg.wait_for_selector('#s-customer.active')
     pg.evaluate("ATR.temp().src=null"); pg.click('#gFemale'); pg.click('.model[data-i="2"]'); cust_next(); pg.wait_for_selector('#s-outfit.active')
     check('own clothes not offered for AI models', pg.query_selector('#outfits .chip[data-o=own]') is None and pg.query_selector('#outfits .chip[data-o=saree]') is not None)
-    pg.click('#outfits .chip[data-o=saree]'); pg.click('#btnOutfitNext'); pg.wait_for_selector('#s-colors.active'); pg.click('#btnColorsNext'); pg.wait_for_selector('#s-jewels.active'); pg.click('#btnJewelsNext'); pg.click('#modeQuick'); pg.click('#btnGenerate'); pg.wait_for_selector('#resultWrap:not(.hidden)', timeout=60000)
+    pg.click('#outfits .chip[data-o=saree]'); pg.click('#btnOutfitNext'); pg.wait_for_selector('#s-colors.active')
+    try: pg.click('#btnColorsNext', timeout=8000)
+    except Exception:
+        print('DIAG', act(), pg.evaluate("(()=>{const b=document.getElementById('btnColorsNext'),r=b.getBoundingClientRect(),cs=getComputedStyle(b),sc=getComputedStyle(document.getElementById('s-colors'));return {r:[r.x,r.y,r.width,r.height],d:cs.display,v:cs.visibility,o:cs.opacity,sd:sc.display,parts:document.getElementById('parts').innerHTML.length}})()"), errors[-5:], flush=True)
+        raise pg.wait_for_selector('#s-jewels.active'); pg.click('#btnJewelsNext'); pg.click('#modeQuick'); pg.click('#btnGenerate'); pg.wait_for_selector('#resultWrap:not(.hidden)', timeout=60000)
     mplace = pg.evaluate("""(()=>{ const P=ATR.temp().P, F=P.g.face; return {ok: !!F && F.chin[1] > F.brow[1] && F.earR[0] > F.earL[0], model: P.method}; })()""")
     check('AI model wears the jewellery', mplace['ok'] and 'haar' in pg.evaluate("ATR.temp().results[0].label"), mplace)
     shot('jewel_05_model')

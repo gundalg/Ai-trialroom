@@ -583,17 +583,14 @@ with sync_playwright() as p:
     pg.click('#jewelTypes .chip[data-t=haar]'); pg.set_input_files('#jewelFile', J_NECK); pg.wait_for_function("ATR.temp().jewels.length==1")
     pg.click('#btnJewelsNext'); pg.click('#modeQuick'); pg.click('#btnGenerate'); pg.wait_for_selector('#resultWrap:not(.hidden)', timeout=60000)
     check('no face points -> estimated placement + hint', pg.evaluate("ATR.temp().P.g.faceFound") is False and 'Adjust jewellery' in pg.inner_text('#toast'))
+    check('messages never block taps on buttons', pg.evaluate("getComputedStyle(document.getElementById('toast')).pointerEvents") == 'none')
 
     # AI model + jewellery; own clothes not offered for models; men's list; gender switch clears
     pg.click('#btnEdit'); pg.wait_for_selector('#s-outfit.active'); pg.click('#s-outfit [data-back]'); pg.wait_for_selector('#s-customer.active')
     pg.evaluate("ATR.temp().src=null"); pg.click('#gFemale'); pg.click('.model[data-i="2"]'); cust_next(); pg.wait_for_selector('#s-outfit.active')
     check('own clothes not offered for AI models', pg.query_selector('#outfits .chip[data-o=own]') is None and pg.query_selector('#outfits .chip[data-o=saree]') is not None)
     pg.click('#outfits .chip[data-o=saree]'); pg.click('#btnOutfitNext'); pg.wait_for_selector('#s-colors.active')
-    try: pg.click('#btnColorsNext', timeout=8000)
-    except Exception as _e:
-        print('DIAG', str(_e)[-600:], pg.evaluate("({o:ATR.temp().outfit, sel:[...document.querySelectorAll('.screen')].filter(x=>getComputedStyle(x).display!=='none').map(x=>x.id+':'+x.className), y:scrollY})"), flush=True)
-        print('SHOT', base64.b64encode(pg.screenshot(type='jpeg', quality=40)).decode(), flush=True)
-        raise
+    pg.click('#btnColorsNext')
     pg.wait_for_selector('#s-jewels.active'); pg.click('#btnJewelsNext'); pg.click('#modeQuick'); pg.click('#btnGenerate'); pg.wait_for_selector('#resultWrap:not(.hidden)', timeout=60000)
     mplace = pg.evaluate("""(()=>{ const P=ATR.temp().P, F=P.g.face; return {ok: !!F && F.chin[1] > F.brow[1] && F.earR[0] > F.earL[0], model: P.method}; })()""")
     check('AI model wears the jewellery', mplace['ok'] and 'haar' in pg.evaluate("ATR.temp().results[0].label"), mplace)

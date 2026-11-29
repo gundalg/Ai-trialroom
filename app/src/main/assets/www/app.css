@@ -144,7 +144,7 @@ input[type=tel],input:not([type]),textarea{width:100%;font:16px var(--sans);padd
 /* settings */
 .about{text-align:center;margin-top:30px;color:var(--mute);font-size:14px}.about p{margin:2px}
 
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);background:#2a1a16;color:#fff;padding:12px 18px;border-radius:12px;max-width:90vw;transition:transform .25s;z-index:50;font-size:15px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(calc(100% + 60px));pointer-events:none;background:#2a1a16;color:#fff;padding:12px 18px;border-radius:12px;max-width:90vw;transition:transform .25s;z-index:50;font-size:15px}
 .toast.show{transform:translateX(-50%) translateY(0)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:60;padding:20px}
 .modal-card{background:var(--card);border-radius:18px;padding:20px;max-width:380px;width:100%}

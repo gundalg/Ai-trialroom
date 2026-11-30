@@ -109,7 +109,7 @@
     <div class="pay">
       <svg class="logo-l"><use href="#glogo"/></svg>
       <p class="pay-kicker">AI TrialRoom</p>
-      <h2 class="pay-title" id="payTitle">Your first month is free</h2>
+      <h2 class="pay-title" id="payTitle">Try it free for 3 days</h2>
       <p class="pay-price" id="payPrice">Then ₹365 a year. That's just <b>₹1 a day</b>.</p>
       <ul class="pay-list">
         <li>Unlimited try-ons: sarees, lehengas, suits, sherwanis and more</li>
@@ -118,8 +118,9 @@
         <li>Colour changes in one tap, with the saree border kept the same</li>
         <li>Customer photos stay on your phone</li>
       </ul>
-      <button class="btn gold" id="btnSubscribe">Start my free month</button>
-      <p class="pay-terms" id="payTerms">Free for 1 month, then ₹365 per year, renewing automatically through Google Play. Cancel anytime in Google Play → Payments &amp; subscriptions. If you cancel before the free month ends, you pay nothing.</p>
+      <p class="pay-key" id="payKey">🔑 <b>Live AI photos</b> need your own Google AI key. You buy it from Google and Google bills you directly, about ₹4–₹12 per photo. Not included in the subscription.</p>
+      <button class="btn gold" id="btnSubscribe">Start my 3-day free trial</button>
+      <p class="pay-terms" id="payTerms">Free for 3 days, then ₹365 per year, renewing automatically through Google Play. Cancel anytime in Google Play → Payments &amp; subscriptions. If you cancel before the 3 days end, you pay nothing.</p>
       <p class="pay-status" id="payStatus"></p>
       <button class="link light" id="btnRestore">Already subscribed? Restore</button>
     </div>
@@ -170,6 +171,7 @@
       </div>
       <h3>Recent looks</h3>
       <div class="gallery" id="recent"><p class="empty">Your looks appear here after your first trial.</p></div>
+      <div class="card keycard hidden" id="keyCard"><b>🔑 Want live AI photos?</b><p class="sub">Buy your own Google AI key (about ₹4–₹12 per photo, paid to Google) to get real AI draping on the customer's photo. Quick preview stays free.</p><button class="btn ghost" id="btnKeySetup">Set up my AI key</button></div>
     </div>
     <footer class="brandfoot"><img src="gundal.png" class="gundal" alt="Gundal logo"><span>Developed by <b>Gundal Business Pvt Ltd</b>, Bengaluru<br>gundalg@gmail.com</span></footer>
   </section>
@@ -318,8 +320,9 @@
       <div class="card"><b>Account</b><p class="sub" id="acctInfo"></p></div>
       <div class="card" id="subCard"><b>Subscription</b><p class="sub" id="subInfo"></p><a class="btn ghost hidden" id="subManage" href="https://play.google.com/store/account/subscriptions?sku=ai_trialroom_yearly&amp;package=com.gundal.aitrialroom">Manage subscription in Google Play</a></div>
       <div class="card" id="aiCard">
-        <b>Real AI draping (Google Gemini)</b>
+        <b>Live AI photos (Real AI, Google Gemini)</b>
         <p class="sub" id="aiStatus">Not set up yet.</p>
+        <p class="keynote">🔑 Every subscriber buys their <b>own Google AI key</b>. Google bills you directly for each live AI photo (about ₹4–₹12 per photo, depending on quality). This is separate from the ₹365 app subscription. Quick preview is always free.</p>
         <label class="field"><span>Google AI key</span><input id="aiKey" type="password" autocomplete="off" placeholder="Paste your key (starts with AQ. or AIza)"></label>
         <span class="lbl">Photo quality</span>
         <div class="chips" id="aiQuality"></div>
@@ -330,7 +333,8 @@
           <ol>
             <li>Open <b>aistudio.google.com</b> and sign in with your Google account.</li>
             <li>Tap <b>Get API key</b>, then <b>Create API key</b>.</li>
-            <li>Tap <b>Set up billing</b> for the key and add a payment card (image AI is paid: about ₹3.5–₹11 per photo).</li>
+            <li>Tap <b>Set up billing</b> and add a payment card or UPI-linked card. Live AI photos are paid to Google: about ₹4 (Standard) to ₹12 (Best) per photo.</li>
+            <li>Optional: in Google Cloud billing, set a <b>budget alert</b> (for example ₹500 a month) so you always know what you spend.</li>
             <li>Copy the key, come back here, paste it above and tap <b>Save and check key</b>.</li>
           </ol>
           <p>Photos you send to the AI are processed by Google. Use it only with the customer's permission.</p>

@@ -53,7 +53,8 @@
     if (S.role === 'owner' && !S.shop) go('shop', false); else go('home', false);
   }
 
-  /* ---------- subscription (Google Play edition): 1 month free, then ₹365/year ---------- */
+  /* ---------- subscription (Google Play edition): 3 days free, then ₹365/year ---------- */
+  const trialText = p => { const m = /^P(\d+)([DWMY])$/.exec(p || ''); if (!m) return '3 days'; const n = +m[1], u = { D: 'day', W: 'week', M: 'month', Y: 'year' }[m[2]]; return `${n} ${u}${n === 1 ? '' : 's'}`; };
   const PLAY = !!(window.AndroidBridge && AndroidBridge.billingRequired && AndroidBridge.billingRequired());
   const payStatus = () => { try { return JSON.parse(AndroidBridge.billingStatus()); } catch (e) { return { state: 'error' }; } };
   let subActive = false;
@@ -64,11 +65,11 @@
     if (st.state === 'active') { subActive = true; clearInterval(payTimer); toast('Subscription active ✓ Welcome!'); routeAfterLogin(); return; }
     const price = st.price || '₹365';
     if (st.ready && !st.trial) { $('payTitle').textContent = 'Subscribe to AI TrialRoom'; btn.textContent = `Subscribe for ${price} a year`; $('payTerms').textContent = `${price} per year, renewing automatically through Google Play. Cancel anytime in Google Play → Payments & subscriptions.`; }
-    else { $('payTitle').textContent = 'Your first month is free'; btn.textContent = 'Start my free month'; $('payTerms').textContent = `Free for 1 month, then ${price} per year, renewing automatically through Google Play. Cancel anytime in Google Play → Payments & subscriptions. If you cancel before the free month ends, you pay nothing.`; }
+    else { const tt = trialText(st.trial); $('payTitle').textContent = `Try it free for ${tt}`; btn.textContent = `Start my ${tt.replace(' ', '-').replace(/s$/, '')} free trial`; $('payTerms').textContent = `Free for ${tt}, then ${price} per year, renewing automatically through Google Play. Cancel anytime in Google Play → Payments & subscriptions. If you cancel before the ${tt} end, you pay nothing.`; }
     $('payPrice').innerHTML = `Then ${price} a year. That's just <b>₹1 a day</b>.`;
     if (!st.ready || !st.trial) $('payPrice').innerHTML = st.ready ? `${price} a year. That's just <b>₹1 a day</b>.` : $('payPrice').innerHTML;
     const msg = { loading: 'Connecting to Google Play…', pending: 'Your payment is being processed by Google Play. This screen updates by itself.', unavailable: 'Google Play billing is not available on this phone. Please install AI TrialRoom from the Google Play Store.', error: 'Could not reach Google Play. Please check the internet connection.' }[st.state] || '';
-    $('payStatus').textContent = st.message === 'cancelled' ? 'Purchase cancelled. You can start your free month any time.' : (st.message && st.state !== 'none' ? st.message : msg);
+    $('payStatus').textContent = st.message === 'cancelled' ? 'Purchase cancelled. You can start your free trial any time.' : (st.message && st.state !== 'none' ? st.message : msg);
     btn.disabled = st.state === 'unavailable' || st.state === 'pending';
   }
   enter.paywall = () => { clearInterval(payTimer); paintPay(); payTimer = setInterval(() => { if (document.querySelector('.screen.active').id !== 's-paywall') { clearInterval(payTimer); return; } paintPay(); }, 1000); };
@@ -230,6 +231,7 @@
 
   /* ---------- home ---------- */
   enter.home = () => {
+    $('keyCard').classList.toggle('hidden', aiReady());
     const owner = S.role === 'owner' && S.shop;
     $('homeTitle').textContent = owner ? S.shop.name : 'AI TrialRoom';
     $('homeLogo').classList.toggle('hidden', !(owner && S.shop.logo)); if (owner && S.shop.logo) $('homeLogo').src = S.shop.logo;
@@ -410,11 +412,12 @@
     T.mode = m; $('modeAI').classList.toggle('on', m === 'ai'); $('modeQuick').classList.toggle('on', m === 'quick');
     const q = AI.QUALITY[S.aiQuality || 'standard'];
     $('modeNote').innerHTML = m === 'ai'
-      ? (aiReady() ? `Google Gemini drapes the outfit on the real photo (${q.name}, ${q.price}). Takes 10–40 seconds and needs internet.` : 'Real AI needs your Google AI key. <button class="link" id="goAiSetup">Set it up in Settings</button>')
+      ? (aiReady() ? `Google Gemini drapes the outfit on the real photo (${q.name}, ${q.price}). Takes 10–40 seconds and needs internet.` : 'Live AI photos need your own Google AI key (bought from Google, about ₹4–₹12 per photo). <button class="link" id="goAiSetup">Set it up in Settings</button>')
       : 'Instant on-phone preview. Free and works offline, but less realistic.';
     const g = $('goAiSetup'); if (g) g.onclick = () => go('settings');
     $('btnGenerate').textContent = m === 'ai' ? 'Create real AI photo' : 'Create my look';
   }
+  $('btnKeySetup').onclick = () => go('settings');
   $('modeAI').onclick = () => setMode('ai'); $('modeQuick').onclick = () => setMode('quick');
   enter.bg = () => {
     if (!T.mode) T.mode = aiReady() ? 'ai' : 'quick';
@@ -573,7 +576,7 @@
     $('aiQuality').innerHTML = Object.entries(AI.QUALITY).map(([k, v]) => `<button class="chip ${k === q ? 'on' : ''}" data-q="${k}">${v.name} · ${v.price}</button>`).join('');
     $('aiQuality').querySelectorAll('.chip').forEach(b => b.onclick = () => { S.aiQuality = b.dataset.q; save(); renderAI(); });
     const mk = new Date().toISOString().slice(0, 7), n = S.aiCount && S.aiCount.m === mk ? S.aiCount.n : 0;
-    $('aiStatus').textContent = aiReady() ? `Ready ✓ · key ending …${S.aiKey.slice(-4)} · ${n} AI photo${n === 1 ? '' : 's'} this month` : 'Not set up yet. Real AI drapes the saree on the real photo.';
+    $('aiStatus').textContent = aiReady() ? `Ready ✓ · key ending …${S.aiKey.slice(-4)} · ${n} AI photo${n === 1 ? '' : 's'} this month` : 'Not set up yet. Live AI photos drape the outfit and jewellery on the real photo.';
     $('aiKey').value = ''; $('btnAiRemove').classList.toggle('hidden', !aiReady());
   }
   $('btnAiSave').onclick = async () => {

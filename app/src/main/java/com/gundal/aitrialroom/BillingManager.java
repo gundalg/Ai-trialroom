@@ -20,9 +20,9 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Google Play subscription: 1 month free trial, then ₹365 per year.
+ * Google Play subscription: 3-day free trial, then ₹365 per year.
  * Play Console setup: subscription product "ai_trialroom_yearly", base plan "yearly-365" (1 year, ₹365, auto-renewing),
- * offer "free-month" (free trial, 1 month, new customers only).
+ * offer "free-3-days" (free trial, 3 days, new customers only).
  */
 public class BillingManager implements PurchasesUpdatedListener {
     static final String PRODUCT_ID = "ai_trialroom_yearly";
@@ -31,7 +31,7 @@ public class BillingManager implements PurchasesUpdatedListener {
     private final BillingClient client;
     private volatile String state = "loading";      // loading | active | pending | none | unavailable | error
     private volatile String price = "";             // e.g. "₹365.00"
-    private volatile String trial = "";             // e.g. "P1M" when a free trial is offered to this user
+    private volatile String trial = "";             // e.g. "P3D" when a free trial is offered to this user
     private volatile String message = "";
     private volatile ProductDetails details;
     private volatile String offerToken;
@@ -82,7 +82,7 @@ public class BillingManager implements PurchasesUpdatedListener {
             if (offers == null || offers.isEmpty()) return;
             ProductDetails.SubscriptionOfferDetails chosen = offers.get(0);
             String trialPeriod = "";
-            // Play only returns offers this user is eligible for: prefer the one with a free phase (the free month)
+            // Play only returns offers this user is eligible for: prefer the one with a free phase (the 3-day free trial)
             for (ProductDetails.SubscriptionOfferDetails o : offers) {
                 for (ProductDetails.PricingPhase ph : o.getPricingPhases().getPricingPhaseList()) {
                     if (ph.getPriceAmountMicros() == 0) { chosen = o; trialPeriod = ph.getBillingPeriod(); break; }

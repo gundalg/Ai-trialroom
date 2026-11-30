@@ -134,7 +134,7 @@ public class MainActivity extends Activity {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
         }
 
-        // Google Play edition: subscription (1 month free, then yearly)
+        // Google Play edition: subscription (3 days free, then yearly)
         if (BuildConfig.PLAY_EDITION) billing = new BillingManager(this);
 
         WebSettings s = web.getSettings();

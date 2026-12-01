@@ -252,3 +252,21 @@ body.staff .toast{bottom:calc(46px + env(safe-area-inset-bottom))}
 .pay-key{margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.1);font-size:14px;line-height:1.45;text-align:left}
 .keynote{margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--soft,#fbf3e6);border:1px solid var(--line);font-size:14px;line-height:1.45}
 .keycard{margin-top:16px}
+
+/* legal pages */
+.legal{font-size:15px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere}
+.legal h1{font-size:24px;margin:14px 0 4px}
+.legal h2{font-size:19px;margin:22px 0 6px}
+.legal h3{font-size:16px;margin:16px 0 4px}
+.legal .meta{font-size:13px;color:var(--mute,#777)}
+.legal ul,.legal ol{padding-left:20px}
+.legal li{margin:4px 0}
+.legal table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+.legal th,.legal td{border:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.legal th{background:var(--soft,#fbf3e6)}
+.legal a{color:var(--p)}
+#legalTabs{margin-top:4px}
+.legal-links{font-size:13px;text-align:center;margin:10px 0 0;line-height:2}
+.legal-links .link{font-size:13px;padding:0 2px;min-height:32px}
+.legal-agree{font-size:13px;margin:10px 0}
+.legalcard .legal-links{text-align:left}

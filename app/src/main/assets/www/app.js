@@ -28,8 +28,9 @@
 
   /* ---------- navigation ---------- */
   const stack = [];
+  let lastFrom = '';
   function go(id, push = true) {
-    const cur = document.querySelector('.screen.active');
+    const cur = document.querySelector('.screen.active'); lastFrom = cur ? cur.id : '';
     if (cur && push && cur.id !== 's-' + id) stack.push(cur.id.slice(2));
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     $('s-' + id).classList.add('active'); window.scrollTo(0, 0);
@@ -43,6 +44,24 @@
     go(prev, false); return true;
   }
   window.ATR = { back, state: () => S, temp: () => T };
+
+  /* ---------- legal documents (bundled in the app, same text as the website) ---------- */
+  const LEGAL = { terms: 'Terms & Conditions', refund: 'Refund & Cancellation', delivery: 'Delivery (Digital Goods)', privacy: 'Privacy Policy', contact: 'Contact us' };
+  let legalDoc = 'terms';
+  async function showLegal(doc) {
+    if (!LEGAL[doc]) doc = 'terms'; legalDoc = doc;
+    $('legalTitle').textContent = LEGAL[doc];
+    document.querySelectorAll('#legalTabs .chip').forEach(c => c.classList.toggle('on', c.dataset.legal === doc));
+    try { const r = await fetch('legal/' + doc + '.html'); if (!r.ok) throw new Error(r.status); $('legalBody').innerHTML = await r.text(); }
+    catch (e) { $('legalBody').innerHTML = '<p>Could not open this page. Please email gundalg@gmail.com for a copy.</p>'; }
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-legal]');
+    if (b) { e.preventDefault(); legalDoc = b.dataset.legal; if (document.querySelector('.screen.active').id === 's-legal') showLegal(legalDoc); else go('legal'); return; }
+    const a = e.target.closest('#legalBody a[data-doc]');
+    if (a) { e.preventDefault(); showLegal(a.dataset.doc); }
+  });
   document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => { if (!back()) go('home', false); }));
 
   const enter = {};
@@ -72,6 +91,7 @@
     $('payStatus').textContent = st.message === 'cancelled' ? 'Purchase cancelled. You can start your free trial any time.' : (st.message && st.state !== 'none' ? st.message : msg);
     btn.disabled = st.state === 'unavailable' || st.state === 'pending';
   }
+  enter.legal = () => showLegal(legalDoc);
   enter.paywall = () => { clearInterval(payTimer); paintPay(); payTimer = setInterval(() => { if (document.querySelector('.screen.active').id !== 's-paywall') { clearInterval(payTimer); return; } paintPay(); }, 1000); };
   $('btnSubscribe').onclick = () => { try { AndroidBridge.billingBuy(); } catch (e) {} $('payStatus').textContent = 'Opening Google Play…'; };
   $('btnRestore').onclick = () => { try { AndroidBridge.billingRefresh(); } catch (e) {} $('payStatus').textContent = 'Checking your Google Play subscription…'; };
@@ -81,7 +101,7 @@
     setTimeout(() => {
       const cur = document.querySelector('.screen.active').id.slice(2), st = payStatus().state;
       if (st === 'active') subActive = true;
-      else if (st === 'none' && !['splash', 'role', 'phone', 'consent', 'pin', 'paywall'].includes(cur)) { subActive = false; stack.length = 0; go('paywall', false); }
+      else if (st === 'none' && !['splash', 'role', 'phone', 'consent', 'pin', 'paywall', 'legal'].includes(cur)) { subActive = false; stack.length = 0; go('paywall', false); }
     }, 1500);
   });
 
@@ -202,8 +222,8 @@
          <p>Do not use AI TrialRoom to create images of other people without their consent, or to make fake, indecent or misleading images. Misuse may be an offence under Indian law.</p>`;
     $('c1').textContent = owner ? 'I will always take the customer\'s permission before using their photo.' : 'I will upload only my own photo or one I have permission to use.';
     $('c2').textContent = owner ? 'I will not share, post, sell or misuse any customer photo, and will delete it after the trial.' : 'I will not misuse anyone\'s photo or the images created.';
-    $('c3').textContent = 'I have read and accept this agreement and the privacy terms.';
-    document.querySelectorAll('.cbx').forEach(c => c.checked = false); $('consentErr').textContent = '';
+    $('c3').textContent = 'I have read and accept this agreement, the Terms & Conditions and the Privacy Policy.';
+    if (lastFrom !== 's-legal') document.querySelectorAll('.cbx').forEach(c => c.checked = false); $('consentErr').textContent = '';
   };
   $('btnAgree').onclick = () => {
     if (![...document.querySelectorAll('.cbx')].every(c => c.checked)) { $('consentErr').textContent = 'Please tick all three boxes to continue.'; return; }

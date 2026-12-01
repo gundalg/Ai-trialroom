@@ -84,6 +84,7 @@
       <label class="check"><input type="checkbox" class="cbx"><span id="c2"></span></label>
       <label class="check"><input type="checkbox" class="cbx"><span id="c3"></span></label>
       <p class="err" id="consentErr"></p>
+      <p class="legal-agree">By tapping "I agree" you also accept the <button class="link" data-legal="terms">Terms &amp; Conditions</button> and <button class="link" data-legal="privacy">Privacy Policy</button>.</p>
       <button class="btn" id="btnAgree">I agree</button>
     </div>
   </section>
@@ -123,6 +124,7 @@
       <p class="pay-terms" id="payTerms">Free for 3 days, then ₹365 per year, renewing automatically through Google Play. Cancel anytime in Google Play → Payments &amp; subscriptions. If you cancel before the 3 days end, you pay nothing.</p>
       <p class="pay-status" id="payStatus"></p>
       <button class="link light" id="btnRestore">Already subscribed? Restore</button>
+      <p class="legal-links" id="payLegal"><button class="link light" data-legal="terms">Terms &amp; Conditions</button> · <button class="link light" data-legal="refund">Refund policy</button> · <button class="link light" data-legal="delivery">Delivery</button> · <button class="link light" data-legal="privacy">Privacy</button></p>
     </div>
   </section>
 
@@ -314,6 +316,14 @@
   </section>
 
   <!-- Settings -->
+  <section class="screen" id="s-legal">
+    <header class="top"><button class="back" data-back>‹</button><span id="legalTitle">Legal</span></header>
+    <div class="pad">
+      <div class="chips small" id="legalTabs"><button class="chip" data-legal="terms">Terms</button><button class="chip" data-legal="refund">Refund</button><button class="chip" data-legal="delivery">Delivery</button><button class="chip" data-legal="privacy">Privacy</button><button class="chip" data-legal="contact">Contact</button></div>
+      <article class="legal" id="legalBody"></article>
+    </div>
+  </section>
+
   <section class="screen" id="s-settings">
     <header class="top"><button class="back" data-back>‹</button><span>Settings</span></header>
     <div class="pad">
@@ -355,6 +365,10 @@
         <img src="gundal.png" class="gundal-l" alt="Gundal logo">
         <p>Developed by <b>Gundal Business Pvt Ltd</b>, Bengaluru</p>
         <p>gundalg@gmail.com</p>
+      </div>
+      <div class="card legalcard"><b>Legal &amp; policies</b><p class="sub">Terms &amp; Conditions (app and payment), refund and cancellation, digital delivery, privacy and contact.</p>
+        <p class="legal-links" id="setLegal"><button class="link" data-legal="terms">Terms &amp; Conditions</button> · <button class="link" data-legal="refund">Refund policy</button> · <button class="link" data-legal="delivery">Delivery</button> · <button class="link" data-legal="privacy">Privacy</button></p>
+        <button class="link" data-legal="contact">Contact us / grievance officer</button>
       </div>
     </div>
   </section>

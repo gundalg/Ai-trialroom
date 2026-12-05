@@ -87,6 +87,7 @@ with sync_playwright() as p:
     shot('06_home')
 
     # ---------- try-on helper ----------
+    hints = []
     def trial(gender, photo=None, model=None, outfit=None, fabric=None, code=None, colors=None, bg=None, multi=False, tag=''):
         if act() == 's-result': pg.click('#btnEdit')
         if act() == 's-outfit': pg.click('#s-outfit [data-back]')
@@ -103,6 +104,7 @@ with sync_playwright() as p:
         if outfit: pg.click(f'#outfits .chip[data-o={outfit}]')
         if fabric: pg.set_input_files('#garFile', fx(fabric)); pg.wait_for_selector('#garPrev:not(.hidden)')
         pg.click('#btnOutfitNext')
+        if fabric: hints.append((outfit, pg.inner_text('#colorHint')))
         for part, col in (colors or {}).items():
             pg.click(f'.part[data-p={part}]'); pg.click(f'.sw[data-h="{col}"]')
         if multi != pg.is_checked('#multi'): pg.click('#multi')
@@ -140,6 +142,8 @@ with sync_playwright() as p:
     check('suit from fabric photo + comparisons', d == [900, 1200] and n == 4, (d, n))
     d, n = trial('male', photo='cust_male_plain.jpg', outfit='shirt', fabric='shirt_blue_check.jpg', colors={'pant': '#b29d6c', 'tie': 'none'}, bg='corporate', tag='shirt_fabric_notie')
     check('shirt fabric, khaki pant, no tie', d == [900, 1200])
+    hs = dict(hints)
+    check('suit / shirt fabric: colour hint talks about fabric, not saree', 'saree' not in hs.get('suit', 'saree').lower() and 'fabric colour' in hs.get('suit', '') and 'saree' not in hs.get('shirt', 'saree').lower(), hints)
     for sc, pc in [('#f8f8f6', '#141414'), ('#f2a3bd', '#1a2547'), ('#a8dcc4', '#7d8087')]:
         d, n = trial('male', photo='cust_male_plain.jpg', outfit='shirt', colors={'shirt': sc, 'pant': pc}, bg='studio', tag=f'shirt_{sc[1:]}_{pc[1:]}')
         check(f'shirt {sc} + pant {pc}', d == [900, 1200])
@@ -204,9 +208,20 @@ with sync_playwright() as p:
     unlock(); pg.wait_for_selector('#s-customer.active'); check('after unlocking, returns to the same screen', act() == 's-customer')
     pg.evaluate('ATR.back()')
     pg.click('#btnSettings'); pg.click('#btnChangePin'); check('change password asks for the current one first', 'current password' in pg.inner_text('#pinTitle'))
+    fails0 = pg.evaluate("ATR.state().pinFails||0"); pg.fill('#pin1', ''); pg.click('#btnPin')
+    check('empty password is not counted as a wrong try', pg.inner_text('#pinErr') == 'Please type your password.' and (pg.evaluate("ATR.state().pinFails||0") == fails0))
+    check('change password has a Cancel button', pg.is_visible('#btnPinCancel'))
+    pg.click('#btnPinCancel'); check('Cancel returns to Settings, password kept', act() == 's-settings' and pg.evaluate("!!ATR.state().pin"))
+    pg.click('#btnChangePin'); check('phone Back on change password returns to Settings (app does not close)', pg.evaluate("ATR.back()") is True and act() == 's-settings')
+    pg.click('#btnChangePin'); unlock(); pg.wait_for_selector('#pin2Box:not(.hidden)')
+    check('Cancel also offered while typing the new password', pg.is_visible('#btnPinCancel')); pg.click('#btnPinCancel'); check('...and keeps the old password', act() == 's-settings')
+    pg.click('#btnChangePin')
     unlock(); pg.wait_for_selector('#pin2Box:not(.hidden)'); pg.fill('#pin1', 'Saree#4321'); pg.fill('#pin2', 'Saree#4321'); pg.click('#btnPin'); pg.wait_for_selector('#s-home.active')
     pg.reload(); pg.click('#btnStart'); unlock('Saree#4321'); pg.wait_for_selector('#s-home.active'); check('new password works', act() == 's-home')
-    pg.reload(); pg.click('#btnStart'); pg.click('#btnForgot'); check('forgot password -> phone check', act() == 's-phone')
+    pg.reload(); pg.click('#btnStart'); check('normal unlock has no Cancel button', not pg.is_visible('#btnPinCancel'))
+    pg.fill('#pin1', ''); pg.click('#btnPin'); check('empty unlock: message, no try used', 'Please type' in pg.inner_text('#pinErr') and (pg.evaluate("ATR.state().pinFails||0") == 0))
+    check('app back cannot skip the lock', pg.evaluate("ATR.back()") is False)
+    pg.click('#btnForgot'); check('forgot password -> phone check', act() == 's-phone')
     pg.fill('#phone', '9000000001'); pg.click('#btnSendOtp'); check('reset needs the registered number', 'registered' in pg.inner_text('#phoneErr'))
     pg.fill('#phone', pg.evaluate('ATR.state().phone')); pg.click('#btnSendOtp')
     code = pg.evaluate("document.getElementById('otpNote').textContent.match(/\\d{6}/)[0]"); pg.fill('#otp', code)
@@ -674,21 +689,23 @@ with sync_playwright() as p:
     # ---------- Staff test version: TEST banner, watermark, reminder ----------
     check('normal version shows no TEST marking', pg.query_selector('#staffBanner') is None)
     ctx3 = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
-    ctx3.add_init_script("""window.AndroidBridge={billingRequired:()=>false,staffInfo:()=>JSON.stringify({test:true,expires:'2026-12-31',expiresAt:(window.__exp||Date.parse('2026-12-31T23:59:59+05:30'))})};
+    ctx3.add_init_script("""window.AndroidBridge={billingRequired:()=>false,appVersion:()=>'1.0.22',staffInfo:()=>JSON.stringify({test:true,expires:'2026-12-31',expiresAt:(window.__exp||Date.parse('2026-12-31T23:59:59+05:30'))})};
       window.addEventListener('DOMContentLoaded',()=>{ try { GENDER.disabled = true; } catch (e) {} });""")
     s3 = ctx3.new_page(); s3.on('pageerror', lambda e: errors.append('pageerror(staff): ' + str(e)))
     s3.goto(f'http://127.0.0.1:{PORT}/index.html'); s3.wait_for_load_state('networkidle')
     check('staff version: banner on screen', s3.is_visible('#staffBanner') and 'TEST VERSION' in s3.inner_text('#staffBanner') and '31 Dec 2026' in s3.inner_text('#staffBanner'))
     check('staff version: splash says TEST VERSION', 'TEST VERSION' in s3.inner_text('.splash'))
+    check('staff version: TEST strip at the top, not over bottom buttons', s3.evaluate("document.getElementById('staffBanner').getBoundingClientRect().top") == 0)
     s3.screenshot(path=os.path.join(OUT, 'staff_01_splash.png'))
     s3.click('#btnStart'); s3.click('#roleIndividual'); s3.fill('#phone', '9876500002'); s3.click('#btnSendOtp')
     s3.fill('#otp', s3.evaluate("document.getElementById('otpNote').textContent.match(/\\d{6}/)[0]")); s3.wait_for_timeout(200)
     for cb in s3.query_selector_all('.cbx'): cb.check()
     s3.click('#btnAgree'); s3.fill('#pin1', PW); s3.fill('#pin2', PW); s3.click('#btnPin'); s3.wait_for_selector('#s-home.active')
     check('staff version: no subscription screen', s3.evaluate("document.querySelector('.screen.active').id") == 's-home')
+    s3.click('#btnSettings'); check('Settings shows the real app version', s3.inner_text('#appVer') == 'v1.0.22'); s3.evaluate("ATR.back()")
     s3.click('#btnNewTrial'); s3.click('#gFemale'); s3.click('.model[data-i="1"]'); s3.click('#btnCustNext'); s3.wait_for_selector('#s-outfit.active')
     s3.click('#btnOutfitNext'); s3.click('#btnColorsNext'); s3.click('#btnJewelsNext'); s3.click('#modeQuick'); s3.click('#btnGenerate'); s3.wait_for_selector('#resultWrap:not(.hidden)', timeout=60000)
-    check('staff version: banner does not cover the buttons', s3.evaluate("(()=>{const b=document.getElementById('btnFinish').getBoundingClientRect(),s=document.getElementById('staffBanner').getBoundingClientRect();window.scrollTo(0,document.body.scrollHeight);const b2=document.getElementById('btnFinish').getBoundingClientRect();return b2.bottom<=s.top+1})()"))
+    check('staff version: banner does not cover the buttons', s3.evaluate("(()=>{const b=document.getElementById('btnFinish').getBoundingClientRect(),s=document.getElementById('staffBanner').getBoundingClientRect();window.scrollTo(0,document.body.scrollHeight);const b2=document.getElementById('btnFinish').getBoundingClientRect();return b2.bottom<=innerHeight+1 && b2.top>=s.bottom && s.top===0})()"))
     wm = s3.evaluate("""(async()=>{const P=await TR.preparePerson({model:{gender:'female',skin:TR.SKINS[0]}});
       const st={outfit:'saree',colors:{body:'#6e0f2d',border:'#d4af37',blouse:'#d4af37'},bg:'studio',photoPart:'body',theme:'maroon',shop:null,label:''};
       const a=TR.compose(P,st,{}).getContext('2d').getImageData(0,0,900,1200).data; TR.setStaff(false);

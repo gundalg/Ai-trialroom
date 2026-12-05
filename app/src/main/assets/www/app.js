@@ -39,6 +39,7 @@
   function back() {
     if ($('modal') && !$('modal').classList.contains('hidden')) { $('modal').classList.add('hidden'); return true; }
     const cur = document.querySelector('.screen.active').id.slice(2);
+    if (cur === 'pin' && pinState.changing && unlocked) { cancelPinChange(); return true; }
     if (cur === 'home' || cur === 'splash' || cur === 'pin' || cur === 'paywall' || !stack.length) return false;
     let prev = stack.pop(); if (prev === 'result') prev = stack.pop() || 'home';
     go(prev, false); return true;
@@ -116,16 +117,18 @@
   }
   const WEAK = ['0000', '1111', '1234', '12345', '123456', '4321', '2222', '9999', 'password', '1212', '0123', 'abcd'];
   let pinState = { mode: 'unlock', resume: null }, pinTimer = null;
-  function openPin(mode, resume) {
-    pinState = { mode, resume: resume || null };
+  function openPin(mode, resume, changing) {
+    pinState = { mode, resume: resume || null, changing: !!changing || mode === 'change' };
     stack.length = 0; go('pin', false);
   }
+  function cancelPinChange() { pinState = { mode: 'unlock', resume: null }; unlocked = true; stack.length = 0; stack.push('home'); go('settings', false); toast('Password not changed'); }
   enter.pin = () => {
     const m = pinState.mode, create = m === 'create';
     $('pinTitle').textContent = create ? 'Create an app password' : m === 'change' ? 'Enter your current password' : 'Enter your app password';
     $('pinSub').textContent = create ? 'Protects customer photos and your settings. You will need it every time you open AI TrialRoom.' : m === 'change' ? 'Then you can set a new password.' : 'AI TrialRoom is locked.';
     $('pin2Box').classList.toggle('hidden', !create); $('btnPin').textContent = create ? 'Save password' : 'Unlock';
     $('btnForgot').classList.toggle('hidden', create);
+    $('btnPinCancel').classList.toggle('hidden', !pinState.changing);
     $('pin1').value = ''; $('pin2').value = ''; $('pinErr').textContent = ''; $('pinShow').checked = false; $('pin1').type = $('pin2').type = 'password';
     $('pin1').autocomplete = create ? 'new-password' : 'current-password';
     lockCountdown();
@@ -154,6 +157,7 @@
     }
     if (!S.pin) { openPin('create'); return; }
     if ((S.pinLockUntil || 0) > Date.now()) { lockCountdown(); return; }
+    if (!p1) { err.textContent = 'Please type your password.'; $('pin1').focus(); return; }
     b.disabled = true; let ok = false;
     try { ok = (await pwHash(p1, S.pin.salt, S.pin.iter)) === S.pin.hash; } finally { b.disabled = false; }
     if (!ok) {
@@ -162,10 +166,11 @@
       save(); err.textContent = S.pinFails >= 5 ? '' : `Wrong password. ${5 - S.pinFails} tries left.`; $('pin1').value = ''; lockCountdown(); return;
     }
     S.pinFails = 0; S.pinLockUntil = 0; save(); unlocked = true;
-    if (pinState.mode === 'change') { openPin('create'); return; }
+    if (pinState.mode === 'change') { openPin('create', null, true); return; }
     if (pinState.resume) { const r = pinState.resume; stack.length = 0; stack.push('home'); go(r, false); return; }
     routeAfterLogin();
   };
+  $('btnPinCancel').onclick = () => cancelPinChange();
   $('btnForgot').onclick = () => { forgot = true; stack.length = 0; go('phone', false); toast('Verify your phone number to set a new password'); };
   // Lock again when the app comes back after 2 minutes in the background
   let unlocked = false, hiddenAt = 0;
@@ -364,7 +369,8 @@
     $('parts').querySelectorAll('.part').forEach(b => b.onclick = () => { T.part = b.dataset.p; enter.colors(); });
     const isLocked = locked(T.part);
     $('colorHint').textContent = isLocked ? 'The border stays exactly as in your saree photo. Change the saree colour and the border design does not change.'
-      : (T.fabric && T.part === main) ? 'Pick a colour to change only the saree body. The border, pallu and design stay the same as your photo.' : '';
+      : (T.fabric && T.part === main) ? (T.outfit === 'saree' ? 'Pick a colour to change only the saree body. The border, pallu and design stay the same as your photo.'
+        : 'Pick a colour to change the fabric colour. The weave, pattern and design stay the same as your photo.') : '';
     const sw = TR.PALETTE.slice(); if (T.part === 'tie' && T.outfit === 'shirt') sw.unshift(['No tie', 'none']);
     if (T.fabric && T.part === main) sw.unshift(['Original', 'orig']);
     const cur = (T.fabric && T.part === main) ? (T.recolor || 'orig') : T.colors[T.part];
@@ -630,6 +636,7 @@
   /* ---------- boot ---------- */
   applyTheme(); loadShopLogo(); applySecure();
   // Staff test version: banner on every screen, watermark on every photo, reminder near the end date
+  try { const v = AndroidBridge.appVersion(); if (v) $('appVer').textContent = 'v' + v; } catch (e) { /* browser preview */ }
   const STAFF = (() => { try { return JSON.parse(AndroidBridge.staffInfo()); } catch (e) { return { test: false }; } })();
   if (STAFF.test) {
     TR.setStaff(true); document.body.classList.add('staff');

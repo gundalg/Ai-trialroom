@@ -458,6 +458,9 @@ public class MainActivity extends Activity {
         public boolean billingRequired() { return BuildConfig.PLAY_EDITION; }
 
         @JavascriptInterface
+        public String appVersion() { return BuildConfig.VERSION_NAME; }
+
+        @JavascriptInterface
         public String staffInfo() {
             return BuildConfig.STAFF_TEST ? "{\"test\":true,\"expires\":\"" + BuildConfig.TEST_EXPIRES + "\",\"expiresAt\":" + expiryMillis() + "}" : "{\"test\":false}";
         }

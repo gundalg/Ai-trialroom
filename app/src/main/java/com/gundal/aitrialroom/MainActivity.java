@@ -422,7 +422,8 @@ public class MainActivity extends Activity {
         JSONObject r = new JSONObject();
         try {
             URL u = new URL(url);
-            if (!"https".equals(u.getProtocol()) || !"generativelanguage.googleapis.com".equals(u.getHost())) {
+            // Only Google AI (photos) and the AI-team report inbox (text reports, no photos) may be contacted
+            if (!"https".equals(u.getProtocol()) || !("generativelanguage.googleapis.com".equals(u.getHost()) || "formsubmit.co".equals(u.getHost()))) {
                 r.put("status", 0); r.put("error", "blocked host"); return r.toString();
             }
             c = (HttpURLConnection) u.openConnection();

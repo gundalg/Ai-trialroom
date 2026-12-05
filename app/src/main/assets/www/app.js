@@ -39,9 +39,8 @@
   function back() {
     if ($('modal') && !$('modal').classList.contains('hidden')) { $('modal').classList.add('hidden'); return true; }
     const cur = document.querySelector('.screen.active').id.slice(2);
-    if (cur === 'pin' && pinState.changing && unlocked) { cancelPinChange(); return true; }
-    if (cur === 'home' || cur === 'splash' || cur === 'pin' || cur === 'paywall' || !stack.length) return false;
-    let prev = stack.pop(); if (prev === 'result') prev = stack.pop() || 'home';
+    if (cur === 'home' || cur === 'splash' || cur === 'paywall' || !stack.length) return false;
+    let prev = stack.pop(); if (prev === 'result' && cur !== 'report') prev = stack.pop() || 'home';
     go(prev, false); return true;
   }
   window.ATR = { back, state: () => S, temp: () => T };
@@ -102,117 +101,14 @@
     setTimeout(() => {
       const cur = document.querySelector('.screen.active').id.slice(2), st = payStatus().state;
       if (st === 'active') subActive = true;
-      else if (st === 'none' && !['splash', 'role', 'phone', 'consent', 'pin', 'paywall', 'legal'].includes(cur)) { subActive = false; stack.length = 0; go('paywall', false); }
+      else if (st === 'none' && !['splash', 'role', 'consent', 'paywall', 'legal'].includes(cur)) { subActive = false; stack.length = 0; go('paywall', false); }
     }, 1500);
   });
 
   /* ---------- splash / role ---------- */
-  $('btnStart').onclick = () => { if (S.verified && S.consentAt && S.role) openPin(S.pin ? 'unlock' : 'create'); else go('role'); };
+  $('btnStart').onclick = () => { if (S.consentAt && S.role) routeAfterLogin(); else go('role'); };
 
-  /* ---------- app password (PBKDF2-SHA256, salted; only the hash is stored) ---------- */
-  const enc = new TextEncoder(), b64e = u => btoa(String.fromCharCode(...new Uint8Array(u))), b64d = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
-  async function pwHash(pw, salt, iter) {
-    const k = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
-    return b64e(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b64d(salt), iterations: iter }, k, 256));
-  }
-  const WEAK = ['0000', '1111', '1234', '12345', '123456', '4321', '2222', '9999', 'password', '1212', '0123', 'abcd'];
-  let pinState = { mode: 'unlock', resume: null }, pinTimer = null;
-  function openPin(mode, resume, changing) {
-    pinState = { mode, resume: resume || null, changing: !!changing || mode === 'change' };
-    stack.length = 0; go('pin', false);
-  }
-  function cancelPinChange() { pinState = { mode: 'unlock', resume: null }; unlocked = true; stack.length = 0; stack.push('home'); go('settings', false); toast('Password not changed'); }
-  enter.pin = () => {
-    const m = pinState.mode, create = m === 'create';
-    $('pinTitle').textContent = create ? 'Create an app password' : m === 'change' ? 'Enter your current password' : 'Enter your app password';
-    $('pinSub').textContent = create ? 'Protects customer photos and your settings. You will need it every time you open AI TrialRoom.' : m === 'change' ? 'Then you can set a new password.' : 'AI TrialRoom is locked.';
-    $('pin2Box').classList.toggle('hidden', !create); $('btnPin').textContent = create ? 'Save password' : 'Unlock';
-    $('btnForgot').classList.toggle('hidden', create);
-    $('btnPinCancel').classList.toggle('hidden', !pinState.changing);
-    $('pin1').value = ''; $('pin2').value = ''; $('pinErr').textContent = ''; $('pinShow').checked = false; $('pin1').type = $('pin2').type = 'password';
-    $('pin1').autocomplete = create ? 'new-password' : 'current-password';
-    lockCountdown();
-  };
-  function lockCountdown() {
-    clearInterval(pinTimer);
-    const tick = () => { const left = Math.ceil(((S.pinLockUntil || 0) - Date.now()) / 1000);
-      if (left > 0 && pinState.mode !== 'create') { $('btnPin').disabled = true; $('pinErr').textContent = `Too many wrong tries. Try again in ${left} seconds.`; }
-      else { $('btnPin').disabled = false; if (/Too many/.test($('pinErr').textContent)) $('pinErr').textContent = ''; clearInterval(pinTimer); } };
-    tick(); pinTimer = setInterval(tick, 1000);
-  }
-  $('pinShow').onchange = e => { $('pin1').type = $('pin2').type = e.target.checked ? 'text' : 'password'; };
-  $('pin1').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnPin').click(); });
-  $('pin2').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnPin').click(); });
-  $('btnPin').onclick = async () => {
-    const p1 = $('pin1').value, err = $('pinErr'), b = $('btnPin');
-    if (b.disabled) return;
-    if (pinState.mode === 'create') {
-      if (p1.length < 4) { err.textContent = 'Use at least 4 characters.'; return; }
-      if (WEAK.includes(p1.toLowerCase()) || /^(.)\1+$/.test(p1)) { err.textContent = 'This password is too easy to guess. Please choose another.'; return; }
-      if (p1 !== $('pin2').value) { err.textContent = 'The two passwords are not the same.'; return; }
-      b.disabled = true;
-      try { const salt = b64e(crypto.getRandomValues(new Uint8Array(16))), iter = 150000; S.pin = { salt, iter, hash: await pwHash(p1, salt, iter) }; S.pinFails = 0; S.pinLockUntil = 0; save(); }
-      finally { b.disabled = false; }
-      toast('App password saved ✓'); unlocked = true; routeAfterLogin(); return;
-    }
-    if (!S.pin) { openPin('create'); return; }
-    if ((S.pinLockUntil || 0) > Date.now()) { lockCountdown(); return; }
-    if (!p1) { err.textContent = 'Please type your password.'; $('pin1').focus(); return; }
-    b.disabled = true; let ok = false;
-    try { ok = (await pwHash(p1, S.pin.salt, S.pin.iter)) === S.pin.hash; } finally { b.disabled = false; }
-    if (!ok) {
-      S.pinFails = (S.pinFails || 0) + 1;
-      if (S.pinFails >= 5) S.pinLockUntil = Date.now() + Math.min(15 * 60, 30 * 2 ** (S.pinFails - 5)) * 1000;
-      save(); err.textContent = S.pinFails >= 5 ? '' : `Wrong password. ${5 - S.pinFails} tries left.`; $('pin1').value = ''; lockCountdown(); return;
-    }
-    S.pinFails = 0; S.pinLockUntil = 0; save(); unlocked = true;
-    if (pinState.mode === 'change') { openPin('create', null, true); return; }
-    if (pinState.resume) { const r = pinState.resume; stack.length = 0; stack.push('home'); go(r, false); return; }
-    routeAfterLogin();
-  };
-  $('btnPinCancel').onclick = () => cancelPinChange();
-  $('btnForgot').onclick = () => { forgot = true; stack.length = 0; go('phone', false); toast('Verify your phone number to set a new password'); };
-  // Lock again when the app comes back after 2 minutes in the background
-  let unlocked = false, hiddenAt = 0;
-  const OPEN_SCREENS = ['splash', 'role', 'phone', 'consent', 'pin'];
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { hiddenAt = Date.now(); return; }
-    const cur = document.querySelector('.screen.active').id.slice(2);
-    if (S.pin && S.autoLock !== false && unlocked && hiddenAt && Date.now() - hiddenAt > 120000 && !OPEN_SCREENS.includes(cur)) { unlocked = false; openPin('unlock', cur === 'result' ? 'home' : cur); }
-  });
-  window.ATR_lockNow = () => { const cur = document.querySelector('.screen.active').id.slice(2); if (S.pin && !OPEN_SCREENS.includes(cur)) { unlocked = false; openPin('unlock', cur === 'result' ? 'home' : cur); } };
-  document.querySelectorAll('.choice').forEach(b => b.onclick = () => { S.role = b.dataset.role; save(); document.querySelectorAll('.choice').forEach(x => x.classList.toggle('on', x === b)); go('phone'); });
-
-  /* ---------- phone + OTP (demo provider; replace sendOtp() with an SMS gateway) ---------- */
-  let otp = null, otpAt = 0, tries = 0, resendTimer = null, forgot = false;
-  enter.phone = () => { $('phone').value = S.phone || ''; $('otpBox').classList.add('hidden'); $('phoneErr').textContent = ''; };
-  $('phone').addEventListener('input', e => { let d = e.target.value.replace(/\D/g, ''); if (d.length > 10 && /^(91|0)/.test(d)) d = d.replace(/^(91|0)/, ''); e.target.value = d.slice(0, 10); });
-  $('otp').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); if (e.target.value.length === 6) $('btnVerify').click(); });
-  function sendOtp(num) {
-    otp = String(Math.floor(100000 + Math.random() * 900000)); otpAt = Date.now(); tries = 0;
-    if (window.AndroidBridge && AndroidBridge.sendOtp) { try { AndroidBridge.sendOtp(num, otp); } catch (e) {} }
-    $('otpNote').textContent = `Demo mode: your code is ${otp}. (Live SMS is enabled once an SMS gateway is connected.)`;
-  }
-  function startResend() { let n = 30; const b = $('btnResend'); b.disabled = true; clearInterval(resendTimer); b.textContent = `Resend code in ${n}s`; resendTimer = setInterval(() => { n--; if (n <= 0) { clearInterval(resendTimer); b.disabled = false; b.textContent = 'Resend code'; } else b.textContent = `Resend code in ${n}s`; }, 1000); }
-  $('btnSendOtp').onclick = () => {
-    const v = $('phone').value.trim();
-    if (!/^[6-9]\d{9}$/.test(v)) { $('phoneErr').textContent = 'Enter a valid 10-digit Indian mobile number.'; return; }
-    if (forgot && S.phone && v !== S.phone) { $('phoneErr').textContent = 'To reset the password, use the mobile number you registered with (ending ' + S.phone.slice(-4) + ').'; return; }
-    $('phoneErr').textContent = ''; S.phone = v; save(); sendOtp(v);
-    $('otpBox').classList.remove('hidden'); $('otp').value = ''; $('otpErr').textContent = ''; $('btnSendOtp').textContent = 'Change number or send again'; startResend(); $('otp').focus();
-  };
-  $('btnResend').onclick = () => { if ($('btnResend').disabled) return; sendOtp(S.phone); startResend(); toast('New code sent'); };
-  $('btnVerify').onclick = () => {
-    const v = $('otp').value;
-    if (!otp) { $('otpErr').textContent = 'Please request a code first.'; return; }
-    if (Date.now() - otpAt > 5 * 60 * 1000) { $('otpErr').textContent = 'This code expired. Tap Resend code.'; return; }
-    if (++tries > 5) { $('otpErr').textContent = 'Too many attempts. Tap Resend code.'; otp = null; return; }
-    if (v !== otp) { $('otpErr').textContent = 'That code is not correct. Please check and try again.'; return; }
-    S.verified = true; S.verifiedAt = new Date().toISOString(); save(); otp = null; clearInterval(resendTimer);
-    toast('Phone number verified ✓');
-    if (forgot) { forgot = false; delete S.pin; S.pinFails = 0; S.pinLockUntil = 0; save(); openPin('create'); return; }
-    go('consent');
-  };
+  document.querySelectorAll('.choice').forEach(b => b.onclick = () => { S.role = b.dataset.role; save(); document.querySelectorAll('.choice').forEach(x => x.classList.toggle('on', x === b)); go('consent'); });
 
   /* ---------- agreement ---------- */
   enter.consent = () => {
@@ -233,7 +129,7 @@
   $('btnAgree').onclick = () => {
     if (![...document.querySelectorAll('.cbx')].every(c => c.checked)) { $('consentErr').textContent = 'Please tick all three boxes to continue.'; return; }
     S.consentAt = new Date().toISOString(); S.consentRole = S.role; save();
-    if (!S.pin) openPin('create'); else routeAfterLogin();
+    routeAfterLogin();
   };
 
   /* ---------- shop setup ---------- */
@@ -496,7 +392,7 @@
       const img = await loadImg(`data:${out.mime};base64,${out.data}`);
       const st = { theme: S.theme, shop: S.role === 'owner' ? S.shop : null, label: labelFor(T.colors, T.recolor) + ' · Real AI' };
       const c = TR.brandImage(img, st, assets);
-      T.results = [{ url: c.toDataURL('image/jpeg', 0.92), label: st.label }]; T.lastAI = true;
+      T.results = [{ url: c.toDataURL('image/jpeg', 0.92), label: st.label, meta: lookMeta('Live AI (Google Gemini)', { model: out.model || '', quality: S.aiQuality || 'standard' }) }]; T.lastAI = true;
       const mk = new Date().toISOString().slice(0, 7); if (!S.aiCount || S.aiCount.m !== mk) S.aiCount = { m: mk, n: 0 }; S.aiCount.n++; save();
       $('aiNote').textContent = '';
       showResults(0);
@@ -521,7 +417,7 @@
         const main = od.parts[0][0], rc = T.fabric && colors[main] !== 'orig' ? colors[main] : null;
         const st = { outfit: T.outfit, colors: Object.assign({}, colors), fabric: T.fabric ? (rc ? TR.recolorTile(T.fabric, rc) : T.fabric) : null, fabricAvg: rc || T.fabricAvg, photoPart: main, bg: T.bg, neckAdj: T.neckAdj, theme: S.theme, shop: S.role === 'owner' ? S.shop : null, borderTile: (T.fabric && T.outfit === 'saree') ? T.borderTile : null, jewels: T.jewels };
         st.label = labelFor(colors, rc);
-        const c = TR.compose(T.P, st, assets); return { url: c.toDataURL('image/jpeg', 0.9), label: st.label };
+        const c = TR.compose(T.P, st, assets); return { url: c.toDataURL('image/jpeg', 0.9), label: st.label, meta: lookMeta('Quick preview (on phone)') };
       });
       if (T.jewels.some(j => JT[j.type].quick) && T.P.g && T.P.g.faceFound === false && !T.single) toast('Face points not found clearly, so jewellery is placed by estimate. Use "Adjust jewellery" below.', 4500);
       const notes = { ai: 'AI body detection on', colour: 'plain-background detection', none: 'body outline estimated — use a plain background for best results', model: 'AI model' };
@@ -578,6 +474,60 @@
     if (T.mode === 'ai' && !aiReady()) { toast('Add your Google AI key in Settings first, or choose Quick preview.'); return; }
     T.neckAdj = 0; $('neckAdj').value = 0; go('result'); generate(); };
   $('btnAgain').onclick = () => generate();
+
+  /* ---------- report a bad or offensive photo to the AI team (in-app, no photo is sent) ---------- */
+  const REPORT_URL = 'https://formsubmit.co/ajax/gundalg@gmail.com';
+  const REASONS = { face: 'Face changed / not the same person', outfit: 'Wrong outfit or design', colour: 'Wrong colour or border', jewellery: 'Jewellery wrong or missing', body: 'Body, hands or pose look wrong', offensive: 'Offensive or inappropriate', other: 'Something else' };
+  function lookMeta(kind, extra) {
+    return Object.assign({ kind, look: '', outfit: (outfitDef() || {}).name || T.outfit || '', section: T.gender === 'male' ? 'Men' : 'Women',
+      person: T.src && T.src.model ? 'AI model' : 'Customer photo', background: T.bg || '', jewellery: (T.jewels || []).map(j => JT[j.type].name).join(', ') || 'none' }, extra || {});
+  }
+  let repIdx = 0;
+  enter.report = () => {
+    const r = T.results[repIdx] || {}; $('repImg').src = r.url || '';
+    document.querySelectorAll('#repReasons .chip').forEach(c => c.classList.remove('on'));
+    $('repText').value = ''; $('repErr').textContent = ''; $('repRemove').checked = true;
+    const m = r.meta || { kind: 'Saved look' };
+    $('repMeta').textContent = [m.kind, m.model, r.label, m.person].filter(Boolean).join(' · ') + ' · app v' + appVersion;
+  };
+  $('btnReport').onclick = () => { repIdx = +$('resultImg').dataset.i || 0; go('report'); };
+  document.querySelectorAll('#repReasons .chip').forEach(c => c.onclick = () => c.classList.toggle('on'));
+  async function postReport(rep) {
+    try {
+      const res = await AI.http('POST', REPORT_URL, { 'Content-Type': 'application/json', Accept: 'application/json' }, JSON.stringify(rep), 30000);
+      return res.status >= 200 && res.status < 300 && !/"success"\s*:\s*"?false/.test(res.body || '');
+    } catch (e) { return false; }
+  }
+  async function flushReports() {
+    const box = S.reportOutbox || []; if (!box.length || !navigator.onLine) return;
+    const left = []; for (const rep of box) if (!(await postReport(rep))) left.push(rep);
+    S.reportOutbox = left; save();
+  }
+  window.addEventListener('online', () => flushReports());
+  $('btnRepSend').onclick = async () => {
+    const reasons = [...document.querySelectorAll('#repReasons .chip.on')].map(c => REASONS[c.dataset.r]);
+    if (!reasons.length) { $('repErr').textContent = 'Please choose what is wrong.'; return; }
+    const r = T.results[repIdx] || {}, m = r.meta || { kind: 'Saved look' }, b = $('btnRepSend');
+    const rep = { _subject: `AI TrialRoom report: ${reasons.join(', ')}`, _template: 'table', _captcha: 'false',
+      report_id: 'R' + Date.now().toString(36).toUpperCase(), date_time: new Date().toLocaleString('en-IN'), what_is_wrong: reasons.join(' | '),
+      details: $('repText').value.trim().slice(0, 500) || '-', reply_to: $('repContact').value.trim().slice(0, 80) || '-',
+      photo_type: m.kind, ai_model: m.model || '-', ai_quality: m.quality || '-', look: r.label || '-', outfit: m.outfit || '-', section: m.section || '-',
+      person: m.person || '-', background: m.background || '-', jewellery: m.jewellery || '-',
+      app_version: appVersion + (STAFF.test ? ' (STAFF TEST)' : PLAY ? ' (Google Play)' : ''), user_type: S.role === 'owner' ? 'Shop owner' : 'Individual', shop: (S.role === 'owner' && S.shop && S.shop.name) || '-' };
+    b.disabled = true; b.textContent = 'Sending…';
+    let ok = false; try { ok = navigator.onLine && await postReport(rep); } finally { b.disabled = false; b.textContent = 'Send report'; }
+    if (!ok) { S.reportOutbox = (S.reportOutbox || []).concat(rep).slice(-20); }
+    S.reportsSent = (S.reportsSent || 0) + (ok ? 1 : 0); save();
+    if ($('repRemove').checked) {
+      const url = r.url; T.results.splice(repIdx, 1);
+      if (S.looks && S.looks.includes(url)) { S.looks = S.looks.filter(u => u !== url); save(); }
+    }
+    toast(ok ? 'Thank you. Your report was sent to the AI team.' : 'No internet right now. Your report is saved and will be sent automatically.', 4000);
+    if (T.results.length) { stack.pop(); go('result', false); showResults(0, !T.results[0].meta); }
+    else if (r.meta && T.src) { stack.length = 0; stack.push('home', 'customer', 'outfit'); go('bg', false); }   // make a new look
+    else { stack.length = 0; go('home', false); }
+    if (ok) flushReports();
+  };
   $('neckAdj').onchange = e => { T.neckAdj = +e.target.value; generate(); };
   $('btnEdit').onclick = () => { stack.length = 0; stack.push('home', 'customer'); go('outfit', false); };
   $('btnSave').onclick = async () => {
@@ -621,22 +571,24 @@
   const applySecure = () => { if (window.AndroidBridge && AndroidBridge.setSecure) { try { AndroidBridge.setSecure(S.secureScreen !== false); } catch (e) {} } };
   $('optStrict').onchange = e => { S.genderStrict = e.target.checked; save(); };
   $('optSecure').onchange = e => { S.secureScreen = e.target.checked; save(); applySecure(); };
-  $('optAutoLock').onchange = e => { S.autoLock = e.target.checked; save(); };
-  $('btnChangePin').onclick = () => openPin(S.pin ? 'change' : 'create', 'settings');
   enter.settings = () => { renderAI();
     const st = PLAY ? payStatus() : null;
     $('subInfo').textContent = !PLAY ? 'Test edition: no subscription needed.' : st.state === 'active' ? `Active ✓ · ${st.price || '₹365'} per year (₹1 a day). Renews automatically through Google Play.` : 'Not active.';
     $('subManage').classList.toggle('hidden', !PLAY);
-    $('optStrict').checked = S.genderStrict !== false; $('optSecure').checked = S.secureScreen !== false; $('optAutoLock').checked = S.autoLock !== false;
-    $('optSecure').closest('label').classList.toggle('hidden', !(window.AndroidBridge && AndroidBridge.setSecure)); $('acctInfo').textContent = `${S.role === 'owner' ? 'Shop owner' : 'Individual'} · +91 ${S.phone || ''} · verified ${S.verifiedAt ? new Date(S.verifiedAt).toLocaleDateString() : ''}`; $('btnEditShop').classList.toggle('hidden', S.role !== 'owner'); };
+    $('optStrict').checked = S.genderStrict !== false; $('optSecure').checked = S.secureScreen !== false;
+    $('optSecure').closest('label').classList.toggle('hidden', !(window.AndroidBridge && AndroidBridge.setSecure)); $('acctInfo').textContent = `${S.role === 'owner' ? 'Shop owner' : 'Individual'} · agreement accepted ${S.consentAt ? new Date(S.consentAt).toLocaleDateString() : ''}`; $('btnEditShop').classList.toggle('hidden', S.role !== 'owner'); };
   $('btnEditShop').onclick = () => go('shop');
   $('btnClearLooks').onclick = async () => { if (await ask('Delete all saved looks from this app?')) { S.looks = []; save(); toast('Looks deleted'); } };
-  $('btnReset').onclick = async () => { if (await ask('Sign out and remove all app data from this phone?')) { try { localStorage.removeItem(KEY); } catch (e) {} if (NATIVE) { try { AndroidBridge.secureSet('aiKey', ''); } catch (e) {} secureKey = ''; } S = {}; unlocked = false; T.src = null; T.P = null; applyTheme(); stack.length = 0; go('splash', false); } };
+  $('btnReset').onclick = async () => { if (await ask('Sign out and remove all app data from this phone?')) { try { localStorage.removeItem(KEY); } catch (e) {} if (NATIVE) { try { AndroidBridge.secureSet('aiKey', ''); } catch (e) {} secureKey = ''; } S = {}; T.src = null; T.P = null; applyTheme(); stack.length = 0; go('splash', false); } };
 
   /* ---------- boot ---------- */
+  // v1.0.23: phone verification and the app password were removed; forget anything stored by older versions
+  if (S.pin || S.phone || S.verified) { ['pin', 'pinFails', 'pinLockUntil', 'phone', 'verified', 'verifiedAt', 'autoLock'].forEach(k => delete S[k]); save(); }
   applyTheme(); loadShopLogo(); applySecure();
   // Staff test version: banner on every screen, watermark on every photo, reminder near the end date
-  try { const v = AndroidBridge.appVersion(); if (v) $('appVer').textContent = 'v' + v; } catch (e) { /* browser preview */ }
+  let appVersion = '1.0';
+  try { const v = AndroidBridge.appVersion(); if (v) { appVersion = v; $('appVer').textContent = 'v' + v; } } catch (e) { /* browser preview */ }
+  setTimeout(() => flushReports(), 4000);
   const STAFF = (() => { try { return JSON.parse(AndroidBridge.staffInfo()); } catch (e) { return { test: false }; } })();
   if (STAFF.test) {
     TR.setStaff(true); document.body.classList.add('staff');

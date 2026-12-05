@@ -189,5 +189,5 @@ const AI = (() => {
     return lines.join('\n');
   }
 
-  return { QUALITY, generate, testKey, buildPrompt, AIError, _findImage: findImage };
+  return { QUALITY, generate, testKey, buildPrompt, AIError, http, _findImage: findImage };
 })();

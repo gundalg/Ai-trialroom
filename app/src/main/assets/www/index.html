@@ -52,29 +52,6 @@
     </div>
   </section>
 
-  <!-- Phone -->
-  <section class="screen" id="s-phone">
-    <header class="top"><button class="back" data-back>‹</button><span>Verify your phone</span></header>
-    <div class="pad">
-      <h2>Your mobile number</h2>
-      <p class="sub">We send a 6-digit code to confirm that it's you.</p>
-      <label class="field"><span>Mobile number</span>
-        <div class="phone-row"><span class="cc">+91</span><input id="phone" type="tel" inputmode="numeric" placeholder="98765 43210" autocomplete="tel"></div>
-      </label>
-      <p class="err" id="phoneErr"></p>
-      <button class="btn" id="btnSendOtp">Send code</button>
-      <div id="otpBox" class="hidden">
-        <label class="field"><span>Enter 6-digit code</span>
-          <input id="otp" type="tel" inputmode="numeric" placeholder="••••••" autocomplete="one-time-code"></label>
-        <p class="note" id="otpNote"></p>
-        <p class="err" id="otpErr"></p>
-        <button class="btn" id="btnVerify">Verify</button>
-        <button class="link" id="btnResend">Resend code</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- Consent -->
   <section class="screen" id="s-consent">
     <header class="top"><button class="back" data-back>‹</button><span>Photo agreement</span></header>
     <div class="pad">
@@ -89,22 +66,6 @@
     </div>
   </section>
 
-  <!-- Password: create / unlock -->
-  <section class="screen" id="s-pin">
-    <header class="top"><svg class="logo-s"><use href="#glogo"/></svg><span id="pinTop">App password</span></header>
-    <div class="pad">
-      <div class="lockicon">🔒</div>
-      <h2 id="pinTitle">Create an app password</h2>
-      <p class="sub" id="pinSub">Protects customer photos and your settings. You will need it every time you open AI TrialRoom.</p>
-      <label class="field"><span>Password</span><input id="pin1" type="password" autocomplete="new-password" placeholder="At least 4 characters"></label>
-      <label class="field" id="pin2Box"><span>Type it again</span><input id="pin2" type="password" autocomplete="new-password"></label>
-      <label class="check small"><input type="checkbox" id="pinShow"><span>Show password</span></label>
-      <p class="err" id="pinErr"></p>
-      <button class="btn" id="btnPin">Save password</button>
-      <button class="link" id="btnForgot">Forgot password?</button>
-      <button class="btn ghost hidden" id="btnPinCancel">Cancel, keep my password</button>
-    </div>
-  </section>
 
   <!-- Subscription (Google Play edition) -->
   <section class="screen" id="s-paywall">
@@ -311,12 +272,36 @@
         </div>
         <button class="btn gold hidden" id="btnAgain">Try again (new AI photo)</button>
         <button class="btn ghost" id="btnFinish">Finish and delete customer photo</button>
+        <button class="link report-link" id="btnReport">⚑ Photo looks wrong or offensive? Report it to the AI team</button>
         <p class="note" id="saveNote"></p>
       </div>
     </div>
   </section>
 
   <!-- Settings -->
+  <section class="screen" id="s-report">
+    <header class="top"><button class="back" data-back>‹</button><span>Report this photo</span></header>
+    <div class="pad">
+      <div class="rep-head"><img id="repImg" alt="Photo being reported"><p class="sub">Tell the Gundal AI team what went wrong. We use reports to improve the AI and to block bad results.</p></div>
+      <h3>What is wrong? <small class="opt">(choose one or more)</small></h3>
+      <div class="chips" id="repReasons">
+        <button class="chip" data-r="face">Face changed / not the same person</button>
+        <button class="chip" data-r="outfit">Wrong outfit or design</button>
+        <button class="chip" data-r="colour">Wrong colour or border</button>
+        <button class="chip" data-r="jewellery">Jewellery wrong or missing</button>
+        <button class="chip" data-r="body">Body, hands or pose look wrong</button>
+        <button class="chip" data-r="offensive">Offensive or inappropriate</button>
+        <button class="chip" data-r="other">Something else</button>
+      </div>
+      <label class="field"><span>Details (optional)</span><textarea id="repText" rows="3" maxlength="500" placeholder="For example: the saree border is missing on the pallu"></textarea></label>
+      <label class="field"><span>Your email or phone (optional, so we can reply)</span><input id="repContact" maxlength="80" autocomplete="off"></label>
+      <label class="check"><input type="checkbox" id="repRemove" checked><span>Remove this photo from the app</span></label>
+      <p class="note">🔒 The photo itself is <b>not</b> sent. Only your answers and these details go to the AI team: <span id="repMeta"></span></p>
+      <p class="err" id="repErr"></p>
+      <button class="btn" id="btnRepSend">Send report</button>
+    </div>
+  </section>
+
   <section class="screen" id="s-legal">
     <header class="top"><button class="back" data-back>‹</button><span id="legalTitle">Legal</span></header>
     <div class="pad">
@@ -355,8 +340,6 @@
         <b>Security</b>
         <label class="check"><input type="checkbox" id="optStrict"><span>Strict gender check: a man's photo can't be used in the Female section, and a woman's photo can't be used in the Male section</span></label>
         <label class="check"><input type="checkbox" id="optSecure"><span>Block screenshots and screen recording (protects customer photos)</span></label>
-        <label class="check"><input type="checkbox" id="optAutoLock"><span>Lock the app after 2 minutes in the background</span></label>
-        <button class="btn ghost" id="btnChangePin">Change app password</button>
       </div>
       <button class="btn ghost" id="btnEditShop">Edit shop and theme</button>
       <button class="btn ghost" id="btnClearLooks">Delete all saved looks</button>

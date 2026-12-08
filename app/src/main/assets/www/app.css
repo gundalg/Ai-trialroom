@@ -278,3 +278,46 @@ body.staff .top{top:24px}
 .rep-head img{width:72px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line);flex:0 0 72px}
 #repReasons .chip{min-height:40px}
 #repText{width:100%;font:inherit;padding:10px;border:1.5px solid var(--line);border-radius:12px;resize:vertical}
+
+/* ===== Skeuomorphic skin (v1.0.24): leather, linen, gilt, brass, velvet ===== */
+:root{--leatherGrain:radial-gradient(rgba(0,0,0,.16) 1px,transparent 1.5px);--metal:linear-gradient(180deg,#fbeec6 0%,#e2c27f 42%,#b98f45 100%);--shadowUp:0 1px 0 rgba(255,255,255,.9) inset,0 10px 22px rgba(70,40,15,.16),0 2px 4px rgba(70,40,15,.12)}
+body{background-color:var(--bg);background-image:repeating-linear-gradient(0deg,rgba(110,80,40,.035) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(110,80,40,.03) 0 1px,transparent 1px 4px),radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.7),rgba(200,170,120,.18));background-attachment:fixed}
+/* leather header with stitching */
+.top{background-color:var(--p);background-image:var(--leatherGrain),linear-gradient(180deg,rgba(255,255,255,.14),rgba(0,0,0,.22));background-size:5px 5px,100% 100%;border-bottom:2px solid #8e6a2c;box-shadow:inset 0 -2px 0 rgba(0,0,0,.3),0 5px 12px rgba(40,20,10,.35);text-shadow:0 -1px 0 rgba(0,0,0,.5);color:#f6e3b4}
+.top::after{content:"";position:absolute;left:8px;right:8px;bottom:5px;border-bottom:1.5px dashed rgba(246,227,180,.45);pointer-events:none}
+.back,.icon{width:40px;height:40px;margin:-6px 2px -6px -4px;border-radius:50%;font-size:24px;color:#4a2e12;background:radial-gradient(circle at 35% 30%,#fff3cf,#d7b06a 48%,#8e6a2c);box-shadow:inset 0 -2px 3px rgba(0,0,0,.3),0 3px 6px rgba(0,0,0,.4);text-shadow:0 1px 0 rgba(255,255,255,.5);display:grid;place-items:center;padding:0}
+.icon{margin:-6px -4px -6px 0;font-size:19px}
+/* splash & paywall: tooled leather */
+.splash,.pay{background-color:var(--p);background-image:var(--leatherGrain),radial-gradient(120% 75% at 50% 0%,rgba(255,255,255,.18),rgba(0,0,0,.45) 85%);background-size:5px 5px,100% 100%}
+.brand{background:var(--metal);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 1px rgba(0,0,0,.55))}
+.logo-xl,.logo-l{border-radius:24px;padding:8px;background:var(--metal);box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,255,255,.4)}
+/* buttons: raised, pressable */
+.btn{background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(0,0,0,.18));border:1px solid rgba(0,0,0,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.25),0 6px 14px rgba(40,20,10,.3);text-shadow:0 -1px 0 rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 3px 8px rgba(0,0,0,.35),0 1px 2px rgba(40,20,10,.25)}
+.btn.gold{background:var(--metal);color:#3e260f;border:1px solid #8e6a2c;text-shadow:0 1px 0 rgba(255,255,255,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -3px 0 rgba(110,70,20,.35),0 6px 14px rgba(90,60,20,.38)}
+.btn.ghost{background:linear-gradient(180deg,#fffefa,#efe4cf);color:var(--p);border:1px solid #d8c29a;text-shadow:0 1px 0 #fff;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 rgba(120,90,40,.15),0 4px 10px rgba(90,60,30,.18)}
+.btn.ghost.danger{color:var(--err)}
+.btn.danger{background-color:#8f1d17}
+/* paper cards */
+.card,.modal-card{background:linear-gradient(180deg,#fffdf8,color-mix(in srgb,var(--card) 70%,#efe2c9));border:1px solid color-mix(in srgb,var(--line) 70%,#c9a96e);box-shadow:var(--shadowUp)}
+.choice .ic{background:radial-gradient(circle at 35% 30%,#fffaf0,#eadcc3);box-shadow:inset 0 -2px 4px rgba(0,0,0,.12),0 3px 6px rgba(70,40,15,.18)}
+.choice.on{border-color:#b98f45;box-shadow:0 0 0 3px #e2c27f,var(--shadowUp)}
+.hero{background-color:var(--p);background-image:var(--leatherGrain),linear-gradient(150deg,rgba(255,255,255,.16),rgba(0,0,0,.28));background-size:5px 5px,100% 100%;box-shadow:inset 0 0 0 1.5px rgba(246,227,180,.35),0 12px 26px rgba(40,20,10,.32)}
+.hero h2{color:#f6e3b4;text-shadow:0 -1px 0 rgba(0,0,0,.5)}
+/* inset trays: inputs, segments, drop zones */
+input[type=tel],input:not([type]),textarea,.seg,.cc{background:linear-gradient(180deg,#efe4cf,#fbf6ec);border:1px solid #d8c29a;box-shadow:inset 0 3px 6px rgba(90,60,30,.2),inset 0 -1px 0 #fff}
+.seg button.on,.chip.on,.qc-parts button.on{background-color:var(--p);background-image:linear-gradient(180deg,rgba(255,255,255,.2),rgba(0,0,0,.2));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 6px rgba(40,20,10,.3);color:#fff}
+.chip,.part,.qc-parts button{background:linear-gradient(180deg,#fffefa,#efe4cf);box-shadow:inset 0 1px 0 #fff,0 2px 5px rgba(90,60,30,.15)}
+.photo-drop,.logo-drop{background:linear-gradient(180deg,#efe4cf,#fbf6ec);border:2px dashed #b98f45;box-shadow:inset 0 4px 10px rgba(90,60,30,.18)}
+/* fabric swatches with silk sheen */
+.sw,.qc-sw button,.part i{box-shadow:inset 0 -6px 10px rgba(0,0,0,.28),inset 0 5px 8px rgba(255,255,255,.4),0 3px 6px rgba(40,20,10,.35)}
+.sw{border-radius:10px}
+.qc-sw button.on{box-shadow:0 0 0 3px #e2c27f,inset 0 -6px 10px rgba(0,0,0,.28),inset 0 5px 8px rgba(255,255,255,.4)}
+.sw.on{outline:3px solid #b98f45;outline-offset:2px}
+/* gilded frames for photos and pickers */
+.result{border:10px solid transparent;border-radius:18px;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#faebc0,#b98b3f 28%,#f3d891 50%,#9a722e 72%,#efd49b) border-box;box-shadow:0 18px 36px rgba(60,35,10,.42)}
+.gallery img,.thumbs img{border:3px solid #d7b06a;box-shadow:0 4px 10px rgba(60,35,10,.3)}
+.thumbs img.on{border-color:var(--p)}
+.model,.bgc,.theme-card{box-shadow:var(--shadowUp)}
+.model.on,.bgc.on,.theme-card.on{border-color:#b98f45;box-shadow:0 0 0 3px #e2c27f,var(--shadowUp)}
+.toast{background-color:#3a2418;background-image:var(--leatherGrain);background-size:5px 5px;border:1px solid #8e6a2c;color:#f6e3b4}

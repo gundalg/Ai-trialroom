@@ -1,4 +1,4 @@
-/* AI TrialRoom — real AI draping with Google Gemini image models.
+/* Darpan AI — real AI draping with Google Gemini image models.
    The customer photo + garment photo go to Google; the result keeps the person's face and drapes the garment.
    Calls go through the native Android bridge (no CORS), or fetch() in a browser. */
 'use strict';

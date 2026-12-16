@@ -1,4 +1,4 @@
-/* AI TrialRoom — on-device gender check of the customer photo (face-api, MIT licence).
+/* Darpan AI — on-device gender check of the customer photo (face-api, MIT licence).
    Runs fully on the phone; the photo is never uploaded for this check. */
 'use strict';
 const GENDER = (() => {

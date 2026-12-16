@@ -1,4 +1,4 @@
-/* AI TrialRoom app controller */
+/* Darpan AI app controller */
 'use strict';
 {
   const $ = id => document.getElementById(id);
@@ -83,11 +83,11 @@
     const st = payStatus(), btn = $('btnSubscribe');
     if (st.state === 'active') { subActive = true; clearInterval(payTimer); toast('Subscription active ✓ Welcome!'); routeAfterLogin(); return; }
     const price = st.price || '₹365';
-    if (st.ready && !st.trial) { $('payTitle').textContent = 'Subscribe to AI TrialRoom'; btn.textContent = `Subscribe for ${price} a year`; $('payTerms').textContent = `${price} per year, renewing automatically through Google Play. Cancel anytime in Google Play → Payments & subscriptions.`; }
+    if (st.ready && !st.trial) { $('payTitle').textContent = 'Subscribe to Darpan AI'; btn.textContent = `Subscribe for ${price} a year`; $('payTerms').textContent = `${price} per year, renewing automatically through Google Play. Cancel anytime in Google Play → Payments & subscriptions.`; }
     else { const tt = trialText(st.trial); $('payTitle').textContent = `Try it free for ${tt}`; btn.textContent = `Start my ${tt.replace(' ', '-').replace(/s$/, '')} free trial`; $('payTerms').textContent = `Free for ${tt}, then ${price} per year, renewing automatically through Google Play. Cancel anytime in Google Play → Payments & subscriptions. If you cancel before the ${tt} end, you pay nothing.`; }
     $('payPrice').innerHTML = `Then ${price} a year. That's just <b>₹1 a day</b>.`;
     if (!st.ready || !st.trial) $('payPrice').innerHTML = st.ready ? `${price} a year. That's just <b>₹1 a day</b>.` : $('payPrice').innerHTML;
-    const msg = { loading: 'Connecting to Google Play…', pending: 'Your payment is being processed by Google Play. This screen updates by itself.', unavailable: 'Google Play billing is not available on this phone. Please install AI TrialRoom from the Google Play Store.', error: 'Could not reach Google Play. Please check the internet connection.' }[st.state] || '';
+    const msg = { loading: 'Connecting to Google Play…', pending: 'Your payment is being processed by Google Play. This screen updates by itself.', unavailable: 'Google Play billing is not available on this phone. Please install Darpan AI from the Google Play Store.', error: 'Could not reach Google Play. Please check the internet connection.' }[st.state] || '';
     $('payStatus').textContent = st.message === 'cancelled' ? 'Purchase cancelled. You can start your free trial any time.' : (st.message && st.state !== 'none' ? st.message : msg);
     btn.disabled = st.state === 'unavailable' || st.state === 'pending';
   }
@@ -114,13 +114,13 @@
   enter.consent = () => {
     const owner = S.role === 'owner';
     $('agreeText').innerHTML = owner
-      ? `<p><b>For shop owners.</b> AI TrialRoom lets you show customers how outfits look on them.</p>
-         <p>Customer photos are processed only on this phone. AI TrialRoom does not upload them to any server.</p>
+      ? `<p><b>For shop owners.</b> Darpan AI lets you show customers how outfits look on them.</p>
+         <p>Customer photos are processed only on this phone. Darpan AI does not upload them to any server.</p>
          <p>You must take the customer's permission before taking or uploading their photo, use it only to show them outfits, and delete it when they leave. You must not share, post, sell, edit for any other purpose, or misuse a customer's photo in any way.</p>
          <p>Misuse of customer photos may be a criminal offence under Indian law, including the Information Technology Act, 2000 and the Digital Personal Data Protection Act, 2023. You are responsible for photos you upload.</p>`
       : `<p><b>For individuals.</b> Upload only your own photo, or a photo of someone who has given you permission.</p>
-         <p>Your photos are processed only on this phone. AI TrialRoom does not upload them to any server.</p>
-         <p>Do not use AI TrialRoom to create images of other people without their consent, or to make fake, indecent or misleading images. Misuse may be an offence under Indian law.</p>`;
+         <p>Your photos are processed only on this phone. Darpan AI does not upload them to any server.</p>
+         <p>Do not use Darpan AI to create images of other people without their consent, or to make fake, indecent or misleading images. Misuse may be an offence under Indian law.</p>`;
     $('c1').textContent = owner ? 'I will always take the customer\'s permission before using their photo.' : 'I will upload only my own photo or one I have permission to use.';
     $('c2').textContent = owner ? 'I will not share, post, sell or misuse any customer photo, and will delete it after the trial.' : 'I will not misuse anyone\'s photo or the images created.';
     $('c3').textContent = 'I have read and accept this agreement, the Terms & Conditions and the Privacy Policy.';
@@ -154,7 +154,7 @@
   enter.home = () => {
     $('keyCard').classList.toggle('hidden', aiReady());
     const owner = S.role === 'owner' && S.shop;
-    $('homeTitle').textContent = owner ? S.shop.name : 'AI TrialRoom';
+    $('homeTitle').textContent = owner ? S.shop.name : 'Darpan AI';
     $('homeLogo').classList.toggle('hidden', !(owner && S.shop.logo)); if (owner && S.shop.logo) $('homeLogo').src = S.shop.logo;
     $('homeG').classList.toggle('hidden', !!(owner && S.shop.logo));
     $('hello').textContent = owner ? 'Welcome back' : 'Welcome';
@@ -508,7 +508,7 @@
     const reasons = [...document.querySelectorAll('#repReasons .chip.on')].map(c => REASONS[c.dataset.r]);
     if (!reasons.length) { $('repErr').textContent = 'Please choose what is wrong.'; return; }
     const r = T.results[repIdx] || {}, m = r.meta || { kind: 'Saved look' }, b = $('btnRepSend');
-    const rep = { _subject: `AI TrialRoom report: ${reasons.join(', ')}`, _template: 'table', _captcha: 'false',
+    const rep = { _subject: `Darpan AI report: ${reasons.join(', ')}`, _template: 'table', _captcha: 'false',
       report_id: 'R' + Date.now().toString(36).toUpperCase(), date_time: new Date().toLocaleString('en-IN'), what_is_wrong: reasons.join(' | '),
       details: $('repText').value.trim().slice(0, 500) || '-', reply_to: $('repContact').value.trim().slice(0, 80) || '-',
       photo_type: m.kind, ai_model: m.model || '-', ai_quality: m.quality || '-', look: r.label || '-', outfit: m.outfit || '-', section: m.section || '-',
@@ -531,13 +531,13 @@
   $('neckAdj').onchange = e => { T.neckAdj = +e.target.value; generate(); };
   $('btnEdit').onclick = () => { stack.length = 0; stack.push('home', 'customer'); go('outfit', false); };
   $('btnSave').onclick = async () => {
-    const i = +$('resultImg').dataset.i || 0, url = T.results[i].url, name = 'AI-TrialRoom-' + new Date().toISOString().replace(/[:.]/g, '-') + '.jpg';
+    const i = +$('resultImg').dataset.i || 0, url = T.results[i].url, name = 'Darpan-AI-' + new Date().toISOString().replace(/[:.]/g, '-') + '.jpg';
     let ok = false;
     if (window.AndroidBridge && AndroidBridge.saveImage) { try { ok = AndroidBridge.saveImage(url.split(',')[1], name) === 'ok'; } catch (e) { ok = false; } }
     else if (window.top !== window) { ok = 'web'; } // inside a web viewer: downloads are blocked, use long-press
     else { try { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); ok = true; } catch (e) { ok = 'web'; } }
     try { const th = await downscale(url, 360, 0.8); S.looks = [th.url].concat(S.looks || []).slice(0, 12); save(); } catch (e) {}
-    $('saveNote').textContent = ok === 'web' ? 'Saved in Recent looks. To keep it on your phone: press and hold the photo, then choose "Save image" or take a screenshot.' : ok ? 'Saved to your gallery (Pictures/AI TrialRoom).' : 'Could not save. Please allow storage permission and try again.';
+    $('saveNote').textContent = ok === 'web' ? 'Saved in Recent looks. To keep it on your phone: press and hold the photo, then choose "Save image" or take a screenshot.' : ok ? 'Saved to your gallery (Pictures/Darpan AI).' : 'Could not save. Please allow storage permission and try again.';
     toast(ok ? 'Saved ✓' : 'Save failed');
   };
   $('btnFinish').onclick = async () => {

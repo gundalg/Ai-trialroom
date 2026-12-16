@@ -1,4 +1,4 @@
-"""AI TrialRoom regression suite.
+"""Darpan AI regression suite.
 Runs the real app in Chrome (phone-sized viewport) and walks every flow:
 onboarding, OTP, agreement, shop setup + 3 themes, every outfit for both genders,
 fabric photos, colour swatches, dress codes, all showrooms, AI models, fallbacks,
@@ -667,7 +667,7 @@ with sync_playwright() as p:
     shot_q('pay_02_renew')
     q.click('#btnRestore'); check('"Restore" re-checks Google Play', q.evaluate('window.__refreshed') >= 1)
     q.evaluate("window.__pay={state:'unavailable',price:'',trial:'',ready:false,message:''}"); q.wait_for_timeout(1200)
-    check('no Google Play on phone -> clear message, button off', 'install AI TrialRoom from the Google Play Store' in q.inner_text('#payStatus') and q.is_disabled('#btnSubscribe'))
+    check('no Google Play on phone -> clear message, button off', 'install Darpan AI from the Google Play Store' in q.inner_text('#payStatus') and q.is_disabled('#btnSubscribe'))
     ctx2.close()
     check('test edition (direct install) never asks for a subscription', pg.evaluate("ATR.state().role") is not None and pg.query_selector('#s-paywall.active') is None)
 

@@ -60,24 +60,24 @@ jobs:
         run: |
           # Test edition APK (direct install, no subscription needed)
           gradle assembleRelease --no-daemon --stacktrace
-          mkdir -p dist && cp app/build/outputs/apk/release/app-release.apk dist/AI-TrialRoom-v1.0.${{ github.run_number }}.apk
-          # Staff test version: separate app "AI TrialRoom TEST", TEST marking, stops after 31 Dec 2026
+          mkdir -p dist && cp app/build/outputs/apk/release/app-release.apk dist/Darpan-AI-v1.0.${{ github.run_number }}.apk
+          # Staff test version: separate app "Darpan AI TEST", TEST marking, stops after 31 Dec 2026
           STAFF_TEST=1 TEST_EXPIRES=2026-12-31 gradle assembleRelease --no-daemon --stacktrace
-          cp app/build/outputs/apk/release/app-release.apk dist/AI-TrialRoom-STAFF-TEST-v1.0.${{ github.run_number }}.apk
+          cp app/build/outputs/apk/release/app-release.apk dist/Darpan-AI-STAFF-TEST-v1.0.${{ github.run_number }}.apk
           # Google Play edition bundle (.aab), unsigned here; signed with the private upload key before uploading
           PLAY_EDITION=1 NO_SIGN=1 gradle bundleRelease --no-daemon --stacktrace
-          cp app/build/outputs/bundle/release/app-release.aab dist/AI-TrialRoom-Play-v1.0.${{ github.run_number }}-unsigned.aab
+          cp app/build/outputs/bundle/release/app-release.aab dist/Darpan-AI-Play-v1.0.${{ github.run_number }}-unsigned.aab
       - uses: actions/upload-artifact@v4
-        with: { name: AI-TrialRoom-APK, path: dist/*.apk }
+        with: { name: Darpan-AI-APK, path: dist/*.apk }
       - uses: actions/upload-artifact@v4
-        with: { name: AI-TrialRoom-Play-bundle, path: dist/*.aab }
+        with: { name: Darpan-AI-Play-bundle, path: dist/*.aab }
       - name: Publish download (GitHub Release)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: AI TrialRoom v1.0.${{ github.run_number }}
+          name: Darpan AI v1.0.${{ github.run_number }}
           body: |
-            **AI TrialRoom** — digital trial room. Developed by Gundal Business Pvt Ltd, Bengaluru (gundalg@gmail.com).
+            **Darpan AI** — digital trial room. Developed by Gundal Business Pvt Ltd, Bengaluru (gundalg@gmail.com).
             Download the APK below and open it on your Android phone (allow "Install unknown apps" when asked).
           files: |
             dist/*.apk

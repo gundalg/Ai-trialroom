@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#6e0f2d">
-<title>AI TrialRoom</title>
+<title>Darpan AI</title>
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="app.css">
 </head>
@@ -12,13 +12,22 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
+<linearGradient id="dGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBEBB8"/><stop offset=".45" stop-color="#D9AE52"/><stop offset=".7" stop-color="#F3D68A"/><stop offset="1" stop-color="#A57A2C"/></linearGradient>
+<radialGradient id="dBg" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#9E1E45"/><stop offset="1" stop-color="#4A0A1F"/></radialGradient>
+<linearGradient id="dGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A0B16"/><stop offset=".5" stop-color="#5A1830"/><stop offset="1" stop-color="#2A0B16"/></linearGradient>
+
     <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#f7dc8a"/><stop offset=".5" stop-color="#d4a017"/><stop offset="1" stop-color="#a87a0c"/>
     </linearGradient>
     <symbol id="glogo" viewBox="0 0 100 100">
-      <circle cx="50" cy="50" r="47" fill="#6e0f2d" stroke="url(#gGold)" stroke-width="5"/>
-      <path d="M68 36 A22 22 0 1 0 72 56 L52 56" fill="none" stroke="url(#gGold)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-    </symbol>
+<circle cx="50" cy="50" r="47" fill="url(#dBg)" stroke="url(#dGold)" stroke-width="4"/>
+<ellipse cx="50" cy="44" rx="18" ry="24" fill="url(#dGlass)" stroke="url(#dGold)" stroke-width="5"/>
+<path d="M38.5 52 A14 19 0 0 1 44 27" fill="none" stroke="#FBEBB8" stroke-opacity=".4" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M53 33 L55.4 41.6 L64 44 L55.4 46.4 L53 55 L50.6 46.4 L42 44 L50.6 41.6 Z" fill="url(#dGold)"/>
+<path d="M58.5 53 L59.4 55.6 L62 56.5 L59.4 57.4 L58.5 60 L57.6 57.4 L55 56.5 L57.6 55.6 Z" fill="#F3D68A"/>
+<path d="M50 68.5 V77" stroke="#D9AE52" stroke-width="5" stroke-linecap="round"/>
+<path d="M37 79.5 H63" fill="none" stroke="#D9AE52" stroke-width="5" stroke-linecap="round"/>
+</symbol>
   </defs>
 </svg>
 
@@ -28,7 +37,7 @@
   <section class="screen active" id="s-splash">
     <div class="splash">
       <svg class="logo-xl"><use href="#glogo"/></svg>
-      <h1 class="brand">AI TrialRoom</h1>
+      <h1 class="brand">Darpan AI</h1>
       <p class="tag">Try it on before you buy it</p>
       <button class="btn gold" id="btnStart">Get started</button>
       <p class="maker"><img src="gundal.png" class="gundal" alt="">Developed by Gundal Business Pvt Ltd, Bengaluru</p>
@@ -37,9 +46,9 @@
 
   <!-- Role -->
   <section class="screen" id="s-role">
-    <header class="top"><svg class="logo-s"><use href="#glogo"/></svg><span>AI TrialRoom</span></header>
+    <header class="top"><svg class="logo-s"><use href="#glogo"/></svg><span>Darpan AI</span></header>
     <div class="pad">
-      <h2>Who is using AI TrialRoom?</h2>
+      <h2>Who is using Darpan AI?</h2>
       <p class="sub">Choose one to continue.</p>
       <button class="card choice" data-role="owner" id="roleOwner">
         <span class="ic">🏬</span>
@@ -71,7 +80,7 @@
   <section class="screen" id="s-paywall">
     <div class="pay">
       <svg class="logo-l"><use href="#glogo"/></svg>
-      <p class="pay-kicker">AI TrialRoom</p>
+      <p class="pay-kicker">Darpan AI</p>
       <h2 class="pay-title" id="payTitle">Try it free for 3 days</h2>
       <p class="pay-price" id="payPrice">Then ₹365 a year. That's just <b>₹1 a day</b>.</p>
       <ul class="pay-list">
@@ -123,7 +132,7 @@
     <header class="top home-top">
       <img id="homeLogo" class="shoplogo hidden" alt="">
       <svg class="logo-s" id="homeG"><use href="#glogo"/></svg>
-      <span id="homeTitle">AI TrialRoom</span>
+      <span id="homeTitle">Darpan AI</span>
       <button class="icon" id="btnSettings" aria-label="Settings">⚙</button>
     </header>
     <div class="pad">
@@ -345,7 +354,7 @@
       <button class="btn ghost" id="btnClearLooks">Delete all saved looks</button>
       <button class="btn ghost danger" id="btnReset">Sign out and reset app</button>
       <div class="about">
-        <p><b>AI TrialRoom</b> <span id="appVer">v1.0</span></p>
+        <p><b>Darpan AI</b> <span id="appVer">v1.0</span></p>
         <img src="gundal.png" class="gundal-l" alt="Gundal logo">
         <p>Developed by <b>Gundal Business Pvt Ltd</b>, Bengaluru</p>
         <p>gundalg@gmail.com</p>

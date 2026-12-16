@@ -1,11 +1,11 @@
-# AI TrialRoom
+# Darpan AI
 
 **Try it on before you buy it.** A digital trial room for saree shops, menswear showrooms and shoppers.
 
 Developed by **Gundal Business Pvt Ltd**, Bengaluru · gundalg@gmail.com
 
 ## Download the app
-Open **Releases** on this page, then download the latest `AI-TrialRoom-v1.0.x.apk` to your Android phone.
+Open **Releases** on this page, then download the latest `Darpan-AI-v1.0.x.apk` to your Android phone.
 Open it, and allow "Install unknown apps" when the phone asks.
 
 ## What it does

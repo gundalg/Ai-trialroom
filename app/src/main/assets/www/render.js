@@ -1,4 +1,4 @@
-/* AI TrialRoom rendering engine.
+/* Darpan AI rendering engine.
    On-device person segmentation (MediaPipe Selfie Segmentation, bundled offline),
    body-geometry estimation, garment synthesis, showroom backgrounds, branding.
    The customer's face/head pixels are always re-drawn from the original photo. */
@@ -524,11 +524,11 @@ const TR = (() => {
       ctx.font = '20px system-ui, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.92)'; wrapText(ctx, st.shop.addr || '', x, 90, W - x - 30, 24, 2);
       ctx.restore();
     }
-    // bottom ribbon: AI TrialRoom + "Developed by" Gundal logo
+    // bottom ribbon: Darpan AI + "Developed by" Gundal logo
     ctx.save(); ctx.fillStyle = 'rgba(20,10,8,.78)'; ctx.fillRect(0, H - 74, W, 74);
     ctx.fillStyle = theme[1]; ctx.fillRect(0, H - 74, W, 3);
     gLogo(ctx, 44, H - 37, 22);
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 24px Georgia, serif'; ctx.fillText('AI TrialRoom', 76, H - 42);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 24px Georgia, serif'; ctx.fillText('Darpan AI', 76, H - 42);
     ctx.font = '16px system-ui, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillText(st.label || '', 76, H - 18, 420);
     ctx.textAlign = 'right'; ctx.font = '15px system-ui, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.85)';
     ctx.fillText('Developed by', W - 70, H - 44); ctx.font = 'bold 16px system-ui, sans-serif'; ctx.fillText('Gundal Business Pvt Ltd', W - 70, H - 22);
